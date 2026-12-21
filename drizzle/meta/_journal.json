@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797837032933,
+      "tag": "0000_cute_susan_delgado",
+      "breakpoints": true
+    }
+  ]
+}

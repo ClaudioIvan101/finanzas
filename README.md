@@ -1,10 +1,10 @@
 # MiSaaS — Finanzas personales
 
-Aplicación SaaS de finanzas personales construida con Next.js (App Router), TypeScript, Tailwind CSS, daisyUI, Neon PostgreSQL, Drizzle ORM, Neon Auth y Zod, preparada para desplegarse en Railway.
+Aplicación SaaS de finanzas personales construida con Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Neon PostgreSQL, Drizzle ORM, Neon Auth, Better Auth UI y Zod, preparada para desplegarse en Railway.
 
 ## Stack principal
 
-- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, daisyUI 5
+- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Better Auth UI
 - **Backend / Validación:** Route Handlers, Server Actions, Neon Auth (`@neon/auth`), Zod 4
 - **Base de datos:** Neon PostgreSQL (`@neondatabase/serverless`), Drizzle ORM, Drizzle Kit
 - **Integraciones previstas (SDKs instalados, pendientes de implementar):** Cloudflare R2 (`@aws-sdk/client-s3`), Mercado Pago, Resend
@@ -70,3 +70,11 @@ Aplicación SaaS de finanzas personales construida con Next.js (App Router), Typ
 - Verificar `requireUser()` al inicio de cada Route Handler o Server Action privada y filtrar siempre por `userId`.
 - Usar claves de idempotencia (`unique`) en movimientos y webhooks.
 - Verificar firma HMAC y re-consultar la API oficial de Mercado Pago antes de activar suscripciones.
+
+## Finanzas personales
+
+La portada utiliza datos de ejemplo de solo lectura. En `/dashboard`, cada usuario administra su propio registro manual en ARS. El saldo al cierre suma los saldos iniciales y todos los movimientos hasta el mes seleccionado. Las transferencias no cuentan como ingresos ni gastos. Los presupuestos son mensuales y las metas registran el progreso manual sin mover dinero.
+
+Antes de abrir el panel, aplicar una vez la migración incluida con `npm run db:migrate` en la base de desarrollo correspondiente. No es necesario regenerarla. Las cuentas con movimientos asociados no se pueden eliminar.
+
+El módulo `src/modules/finance` separa los cálculos de dominio, la validación y el contrato de persistencia, el adaptador Drizzle y la presentación. Las operaciones privadas obtienen la identidad de Neon Auth. Las claves compuestas aíslan las referencias entre cuentas y movimientos; el UUID por usuario evita insertar dos veces el mismo movimiento durante un reintento. El panel carga el historial personal completo; para historiales extensos se deberá paginar y agregar por mes en el servidor.

@@ -1,0 +1,102 @@
+import type { AuthConfigOptions } from "@better-auth-ui/core";
+
+/**
+ * Traducciones al español para los flujos de autenticación de Better Auth UI.
+ * Mantiene únicamente los mensajes necesarios para registro, inicio/cierre de sesión,
+ * recuperación de contraseña y verificación de correo.
+ */
+export const authLocalization: NonNullable<AuthConfigOptions["localization"]> = {
+  errors: {
+    generic: "Ocurrió un error inesperado. Intentá nuevamente.",
+    sessionExpired: "Tu sesión expiró. Iniciá sesión nuevamente.",
+    permissionDenied: "No tenés permiso para realizar esta acción.",
+    rateLimited: "Demasiados intentos. Esperá un momento y volvé a intentar.",
+  },
+  auth: {
+    account: "Cuenta",
+    alreadyHaveAnAccount: "¿Ya tenés una cuenta?",
+    alreadyVerifiedYourEmail: "¿Ya verificaste tu correo?",
+    confirmPassword: "Confirmar contraseña",
+    confirmPasswordPlaceholder: "Repetí tu contraseña",
+    checkYourEmail: "Revisá tu correo electrónico para encontrar el enlace de verificación.",
+    checkYourEmailTitle: "Revisá tu correo",
+    continueWith: "Continuar con {{provider}}",
+    email: "Correo electrónico",
+    emailPlaceholder: "vos@correo.com",
+    fieldRequired: "Este campo es obligatorio.",
+    forgotPassword: "Recuperar contraseña",
+    forgotPasswordLink: "¿Olvidaste tu contraseña?",
+    hidePassword: "Ocultar contraseña",
+    invalidEmail: "Ingresá un correo electrónico válido.",
+    invalidResetPasswordToken: "El enlace para restablecer la contraseña no es válido o expiró.",
+    name: "Nombre",
+    namePlaceholder: "Tu nombre",
+    needToCreateAnAccount: "¿Todavía no tenés una cuenta?",
+    newPassword: "Nueva contraseña",
+    newPasswordPlaceholder: "Nueva contraseña",
+    openEmailProvider: "Abrir {{provider}}",
+    or: "O",
+    optional: " (opcional)",
+    password: "Contraseña",
+    passwordCompromised:
+      "Esta contraseña apareció en una filtración de datos. Elegí una diferente.",
+    passwordFair: "Aceptable",
+    passwordGood: "Buena",
+    passwordPlaceholder: "Tu contraseña",
+    passwordResetEmailSent: "Correo de recuperación enviado",
+    passwordResetErrorDescription: "No pudimos restablecer tu contraseña. Intentá nuevamente.",
+    passwordResetSuccess: "Contraseña actualizada",
+    passwordResetSuccessDescription:
+      "Tu contraseña se actualizó correctamente. Ya podés iniciar sesión.",
+    passwordStrength: "Seguridad de la contraseña",
+    passwordStrong: "Fuerte",
+    passwordWeak: "Débil",
+    passwordsDoNotMatch: "Las contraseñas no coinciden.",
+    rememberMe: "Recordarme",
+    tooLong: "Debe tener como máximo {{max}} caracteres.",
+    tooShort: "Debe tener al menos {{min}} caracteres.",
+    rememberYourPassword: "¿Recordás tu contraseña?",
+    resend: "Reenviar",
+    resendIn: "Reenviar en {{seconds}}s",
+    resetLinkSentTo: "Enviamos un enlace para restablecer tu contraseña a {{email}}",
+    resetPassword: "Restablecer contraseña",
+    sendResetLink: "Enviar enlace de recuperación",
+    scanToOpenEmailProvider: "Escaneá para abrir {{provider}} en tu teléfono",
+    showPassword: "Mostrar contraseña",
+    signIn: "Iniciar sesión",
+    signOut: "Cerrar sesión",
+    signUp: "Crear cuenta",
+    verificationEmailSent: "¡Correo de verificación enviado!",
+    verifyEmail: "Verificar correo",
+    callbackAccountLinkedTitle: "Cuenta vinculada",
+    callbackAccountLinkedDescription: "Tu cuenta ya está conectada.",
+    callbackCancelledTitle: "Autenticación cancelada",
+    callbackCancelledDescription: "No se hicieron cambios. Podés volver a intentarlo.",
+    callbackFailedTitle: "No pudimos completar la autenticación",
+    callbackFailedDescription:
+      "No se pudo verificar el retorno. Volvé a iniciar sesión e intentá nuevamente.",
+    callbackContinue: "Continuar",
+    callbackEmailVerifiedTitle: "Correo verificado",
+    callbackEmailVerifiedDescription:
+      "Tu correo electrónico está verificado. Ya podés continuar a tu cuenta.",
+    callbackEmailNotVerifiedTitle: "Verificá tu correo primero",
+    callbackEmailNotVerifiedDescription:
+      "Revisá tu bandeja de entrada para confirmar tu correo antes de iniciar sesión.",
+    callbackExpiredLinkTitle: "Este enlace expiró",
+    callbackExpiredLinkDescription:
+      "Solicitá un nuevo enlace y usá el correo más reciente.",
+    callbackGenericErrorTitle: "Algo salió mal",
+    callbackGenericErrorDescription:
+      "No pudimos completar la solicitud. Volvé a iniciar sesión e intentá nuevamente.",
+    callbackGenericSuccessTitle: "Todo listo",
+    callbackGenericSuccessDescription: "La autenticación se completó correctamente.",
+    callbackPasswordResetTitle: "Contraseña restablecida",
+    callbackPasswordResetDescription:
+      "Tu contraseña se actualizó. Iniciá sesión con la nueva contraseña.",
+    callbackSignupCompleteTitle: "Cuenta creada",
+    callbackSignupCompleteDescription: "Tu cuenta ya está lista. Podés continuar.",
+    callbackSignupDisabledTitle: "Registro no disponible",
+    callbackSignupDisabledDescription:
+      "No se pueden crear nuevas cuentas con este método. Intentá iniciar sesión.",
+  },
+};
