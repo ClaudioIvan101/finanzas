@@ -3,6 +3,7 @@ export const sections = {
   entries: "Movimientos",
   accounts: "Cuentas",
   budgets: "Presupuestos",
+  categories: "Categorías",
   goals: "Metas",
 } as const;
 
@@ -13,6 +14,7 @@ export const sectionRoutes: Record<Section, string> = {
   entries: "/movimientos",
   accounts: "/cuentas",
   budgets: "/presupuestos",
+  categories: "/categorias",
   goals: "/metas",
 };
 
@@ -21,6 +23,7 @@ export const mobileSectionLabels: Record<Section, string> = {
   entries: "Actividad",
   accounts: "Cuentas",
   budgets: "Límites",
+  categories: "Categ.",
   goals: "Metas",
 };
 
@@ -30,10 +33,17 @@ export const entryTypes = {
   transfer: "Transferencia",
 } as const;
 
+export const categoryKinds = {
+  expense: "Gasto",
+  income: "Ingreso",
+  both: "Gasto e ingreso",
+} as const;
+
 export const actionLabels = {
   entries: "Nuevo movimiento",
   accounts: "Nueva cuenta",
   budgets: "Nuevo presupuesto",
+  categories: "Nueva categoría",
   goals: "Nueva meta",
 } as const;
 

@@ -81,6 +81,7 @@ export function EntriesView({
         <EntryList
           entries={filtered}
           accounts={accounts}
+          categories={ledger.categories}
           preview={preview}
           onEdit={onEdit}
         />

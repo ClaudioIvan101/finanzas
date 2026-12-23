@@ -1,18 +1,32 @@
 import type { FinanceIconId } from "./icons";
 
-export const categories = [
-  "Comida",
-  "Vivienda",
-  "Transporte",
-  "Salud",
-  "Ocio",
-  "Educación",
-  "Servicios",
-  "Compras",
-  "Sueldo",
-  "Otros",
-] as const;
-export type Category = (typeof categories)[number];
+export type CategoryKind = "expense" | "income" | "both";
+export type Category = string;
+export type CategoryItem = {
+  id: string;
+  name: string;
+  kind: CategoryKind;
+  icon?: FinanceIconId | null;
+};
+
+export const defaultCategories: ReadonlyArray<{
+  name: string;
+  kind: CategoryKind;
+  icon: FinanceIconId;
+}> = [
+  { name: "Comida", kind: "expense", icon: "utensils" },
+  { name: "Vivienda", kind: "expense", icon: "home" },
+  { name: "Transporte", kind: "expense", icon: "bus" },
+  { name: "Salud", kind: "expense", icon: "heart-pulse" },
+  { name: "Ocio", kind: "expense", icon: "gamepad-2" },
+  { name: "Educación", kind: "expense", icon: "graduation-cap" },
+  { name: "Servicios", kind: "expense", icon: "zap" },
+  { name: "Compras", kind: "expense", icon: "shopping-bag" },
+  { name: "Sueldo", kind: "income", icon: "badge-dollar-sign" },
+  { name: "Otros", kind: "both", icon: "tag" },
+];
+
+export const categories = defaultCategories.map((c) => c.name);
 export type Account = {
   id: string;
   name: string;
@@ -37,6 +51,7 @@ export type Ledger = {
     icon?: FinanceIconId | null;
   }[];
   goals: (Account & { saved: number })[];
+  categories: CategoryItem[];
 };
 export type Resource = keyof Ledger;
 
@@ -51,7 +66,7 @@ export function summarize(ledger: Ledger, month: string, through?: string) {
   const balances: Record<string, number> = Object.fromEntries(
     ledger.accounts.map((x) => [x.id, x.amount]),
   );
-  const spending: Partial<Record<Category, number>> = {};
+  const spending: Record<string, number> = {};
   let income = 0,
     expense = 0;
   const entries: Entry[] = [];

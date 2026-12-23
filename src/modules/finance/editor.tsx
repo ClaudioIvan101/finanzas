@@ -6,12 +6,19 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   ChevronDown,
+  Tag,
   Target,
   Trash2,
   Wallet,
   X,
 } from "lucide-react";
-import { categories, type Entry, type Ledger, type Resource } from "./domain";
+import {
+  defaultCategories,
+  type CategoryKind,
+  type Entry,
+  type Ledger,
+  type Resource,
+} from "./domain";
 import type { FinanceIconId } from "./icons";
 import { IconPicker } from "./components/icon-picker";
 import { save } from "./actions";
@@ -22,6 +29,7 @@ export const labels = {
   accounts: "cuenta",
   entries: "movimiento",
   budgets: "presupuesto",
+  categories: "categoría",
   goals: "meta",
 };
 
@@ -35,6 +43,12 @@ const kindOptions: { value: Entry["kind"]; label: string }[] = [
   { value: "expense", label: "Gasto" },
   { value: "income", label: "Ingreso" },
   { value: "transfer", label: "Transferencia" },
+];
+
+const categoryKindOptions: { value: CategoryKind; label: string }[] = [
+  { value: "expense", label: "Gasto" },
+  { value: "income", label: "Ingreso" },
+  { value: "both", label: "Ambos" },
 ];
 
 function SelectField({
@@ -87,8 +101,13 @@ export function Editor({
 }) {
   const { resource, id } = selection;
   const row = ledger[resource].find((x) => x.id === id);
-  const entry = row && "kind" in row ? row : null;
+  const entry = row && "kind" in row && "account" in row ? row : null;
+  const categoryRow =
+    resource === "categories" && row && "kind" in row ? row : null;
   const [kind, setKind] = useState<Entry["kind"]>(entry?.kind ?? "expense");
+  const [catKind, setCatKind] = useState<CategoryKind>(
+    categoryRow ? (categoryRow.kind as CategoryKind) : "expense",
+  );
   const initialIcon =
     row && "icon" in row ? (row.icon ?? null) : null;
   const [icon, setIcon] = useState<FinanceIconId | null>(initialIcon);
@@ -107,18 +126,47 @@ export function Editor({
       {x.name}
     </option>
   ));
-  const categoryOptions = categories.map((c) => <option key={c}>{c}</option>);
+  const availableCategories = ledger.categories.length
+    ? ledger.categories
+    : defaultCategories.map((c) => ({
+        id: c.name,
+        name: c.name,
+        kind: c.kind,
+        icon: c.icon,
+      }));
+  const currentCategoryValue =
+    row && "category" in row ? (row.category ?? undefined) : undefined;
+  const filteredCategoryNames = Array.from(
+    new Set([
+      ...availableCategories
+        .filter((c) =>
+          resource === "budgets"
+            ? c.kind !== "income"
+            : c.kind === kind || c.kind === "both",
+        )
+        .map((c) => c.name),
+      ...(currentCategoryValue ? [currentCategoryValue] : []),
+    ]),
+  );
+  const categoryOptions = (
+    filteredCategoryNames.length
+      ? filteredCategoryNames
+      : availableCategories.map((c) => c.name)
+  ).map((c) => <option key={c}>{c}</option>);
   const amountLabel = {
     accounts: "Saldo inicial",
     entries: "Importe",
     goals: "Objetivo",
     budgets: "Límite mensual",
+    categories: "",
   }[resource];
   const title = removing
     ? "Eliminar"
     : row
       ? "Editar"
-      : resource === "accounts" || resource === "goals"
+      : resource === "accounts" ||
+          resource === "goals" ||
+          resource === "categories"
         ? "Nueva"
         : "Nuevo";
 
@@ -133,7 +181,7 @@ export function Editor({
         if (event.target === dialog.current && !pending) close();
       }}
       aria-labelledby="editor-title"
-      className="m-auto flex max-h-[92dvh] w-[min(94vw,460px)] flex-col overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-[0_24px_60px_rgba(15,31,27,0.16)] backdrop:bg-foreground/30 backdrop:backdrop-blur-[2px]"
+      className="m-auto flex max-h-[92dvh] w-[min(94vw,460px)] flex-col overflow-visible rounded-2xl border border-border bg-card p-0 text-foreground shadow-[0_24px_60px_rgba(15,31,27,0.16)] backdrop:bg-foreground/30 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
         <h2
@@ -163,14 +211,22 @@ export function Editor({
               return setMessage("Elegí dos cuentas distintas.");
             }
           }
-          const input = {
-            ...data,
-            id,
-            resource,
-            action: removing ? "delete" : row ? "update" : "create",
-            category: data.category ?? null,
-            destination: data.destination ?? null,
-          };
+          const input =
+            resource === "categories"
+              ? {
+                  ...data,
+                  id,
+                  resource,
+                  action: removing ? "delete" : row ? "update" : "create",
+                }
+              : {
+                  ...data,
+                  id,
+                  resource,
+                  action: removing ? "delete" : row ? "update" : "create",
+                  category: data.category ?? null,
+                  destination: data.destination ?? null,
+                };
           start(async () => {
             try {
               const error = await save(input);
@@ -184,7 +240,7 @@ export function Editor({
       >
         <fieldset
           disabled={pending}
-          className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-4"
+          className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-visible px-5 py-4"
         >
           {removing ? (
             <p className="py-2 text-sm leading-relaxed text-muted-foreground">
@@ -229,7 +285,41 @@ export function Editor({
                             setMessage("");
                           }}
                           className={
-                            "h-8 rounded-lg text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 " +
+                            "inline-flex h-8 w-full items-center justify-center rounded-lg px-2 text-center text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 " +
+                            (active
+                              ? "bg-card text-foreground shadow-sm"
+                              : "text-muted-foreground hover:text-foreground")
+                          }
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {resource === "categories" && (
+                <div>
+                  <input type="hidden" name="kind" value={catKind} />
+                  <div
+                    role="group"
+                    aria-label="Tipo de categoría"
+                    className="grid grid-cols-3 gap-1 rounded-xl bg-secondary p-1"
+                  >
+                    {categoryKindOptions.map((option) => {
+                      const active = catKind === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            setCatKind(option.value);
+                            setMessage("");
+                          }}
+                          className={
+                            "inline-flex h-8 w-full items-center justify-center rounded-lg px-2 text-center text-xs font-semibold transition-all " +
                             (active
                               ? "bg-card text-foreground shadow-sm"
                               : "text-muted-foreground hover:text-foreground")
@@ -244,23 +334,99 @@ export function Editor({
               )}
 
               {resource !== "budgets" && (
-                <label className="block text-xs font-semibold text-muted-foreground">
-                  {resource === "entries" ? "Descripción" : "Nombre"}
-                  <input
-                    required
-                    name="name"
-                    maxLength={70}
-                    placeholder={
-                      resource === "entries"
-                        ? "Ej: Supermercado"
-                        : resource === "accounts"
-                          ? "Ej: Banco principal"
-                          : "Ej: Viaje"
-                    }
-                    defaultValue={row && "name" in row ? row.name : ""}
-                    className={fieldClass}
-                  />
-                </label>
+                <div>
+                  <label
+                    htmlFor="editor-name"
+                    className="block text-xs font-semibold text-muted-foreground"
+                  >
+                    {resource === "entries" ? "Descripción" : "Nombre"}
+                  </label>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    {resource !== "goals" && (
+                      <IconPicker
+                        value={icon}
+                        onChange={setIcon}
+                        defaultIcon={
+                          resource === "accounts"
+                            ? Wallet
+                            : resource === "categories"
+                              ? Tag
+                              : kind === "income"
+                                ? ArrowDownLeft
+                                : kind === "transfer"
+                                  ? ArrowLeftRight
+                                  : ArrowUpRight
+                        }
+                        defaultLabel={
+                          resource === "accounts"
+                            ? "Billetera"
+                            : resource === "categories"
+                              ? "Etiqueta"
+                              : kind === "income"
+                                ? "Ingreso"
+                                : kind === "transfer"
+                                  ? "Transferencia"
+                                  : "Gasto"
+                        }
+                      />
+                    )}
+                    <input
+                      id="editor-name"
+                      required
+                      name="name"
+                      maxLength={70}
+                      placeholder={
+                        resource === "entries"
+                          ? "Ej: Supermercado"
+                          : resource === "accounts"
+                            ? "Ej: Banco principal"
+                            : resource === "categories"
+                              ? "Ej: Mascotas, Suscripciones"
+                              : "Ej: Viaje"
+                      }
+                      defaultValue={row && "name" in row ? row.name : ""}
+                      className="block h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/70 hover:border-foreground/25 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {resource === "categories" && (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Al renombrar una categoría, se actualizan automáticamente sus
+                  movimientos y presupuestos asociados.
+                </p>
+              )}
+
+              {resource === "budgets" && (
+                <div>
+                  <label
+                    htmlFor="editor-budget-amount"
+                    className="block text-xs font-semibold text-muted-foreground"
+                  >
+                    {amountLabel} (ARS)
+                  </label>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <IconPicker
+                      value={icon}
+                      onChange={setIcon}
+                      defaultIcon={Target}
+                      defaultLabel="Objetivo"
+                    />
+                    <input
+                      id="editor-budget-amount"
+                      required
+                      pattern={moneyPattern}
+                      inputMode="decimal"
+                      name="amount"
+                      placeholder="0,00"
+                      defaultValue={
+  row && "amount" in row ? decimal(row.amount) : ""
+}
+                      className="block h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground tabular-nums outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/70 hover:border-foreground/25 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60"
+                    />
+                  </div>
+                </div>
               )}
 
               {resource === "entries" ? (
@@ -274,7 +440,9 @@ export function Editor({
                         inputMode="decimal"
                         name="amount"
                         placeholder="0,00"
-                        defaultValue={row ? decimal(row.amount) : ""}
+                        defaultValue={
+  row && "amount" in row ? decimal(row.amount) : ""
+}
                         className={`${fieldClass} tabular-nums`}
                       />
                     </label>
@@ -329,26 +497,28 @@ export function Editor({
                     )}
                   </div>
                 </>
-              ) : (
+              ) : resource === "categories" ? null : (
                 <>
-                  <label className="block text-xs font-semibold text-muted-foreground">
-                    {amountLabel} (ARS)
-                    <input
-                      required
-                      pattern={moneyPattern}
-                      inputMode="decimal"
-                      name="amount"
-                      placeholder="0,00"
-                      defaultValue={
-                        row
-                          ? decimal(row.amount)
-                          : resource === "accounts"
-                            ? "0"
-                            : ""
-                      }
-                      className={`${fieldClass} tabular-nums`}
-                    />
-                  </label>
+                  {resource !== "budgets" && (
+                    <label className="block text-xs font-semibold text-muted-foreground">
+                      {amountLabel} (ARS)
+                      <input
+                        required
+                        pattern={moneyPattern}
+                        inputMode="decimal"
+                        name="amount"
+                        placeholder="0,00"
+                        defaultValue={
+                          row && "amount" in row
+                            ? decimal(row.amount)
+                            : resource === "accounts"
+                              ? "0"
+                              : ""
+                        }
+                        className={`${fieldClass} tabular-nums`}
+                      />
+                    </label>
+                  )}
 
                   {resource === "budgets" && (
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -395,35 +565,6 @@ export function Editor({
                     </label>
                   )}
                 </>
-              )}
-
-              {resource !== "goals" && (
-                <IconPicker
-                  value={icon}
-                  onChange={setIcon}
-                  defaultIcon={
-                    resource === "accounts"
-                      ? Wallet
-                      : resource === "budgets"
-                        ? Target
-                        : kind === "income"
-                          ? ArrowDownLeft
-                          : kind === "transfer"
-                            ? ArrowLeftRight
-                            : ArrowUpRight
-                  }
-                  defaultLabel={
-                    resource === "accounts"
-                      ? "Billetera"
-                      : resource === "budgets"
-                        ? "Objetivo"
-                        : kind === "income"
-                          ? "Ingreso"
-                          : kind === "transfer"
-                            ? "Transferencia"
-                            : "Gasto"
-                  }
-                />
               )}
             </>
           )}

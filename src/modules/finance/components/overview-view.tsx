@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  ChevronRight,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
@@ -10,7 +9,7 @@ import { balanceSeries } from "../balance-series";
 import type { Entry, Ledger, Resource, summarize } from "../domain";
 import { money, sectionRoutes } from "../format";
 import { BalanceChart } from "./balance-chart";
-import { EntryList } from "./entry-list";
+import { RecentEntriesTable } from "./recent-entries-table";
 import { SpendingChart } from "./spending-chart";
 import styles from "../dashboard.module.css";
 
@@ -43,7 +42,7 @@ export function OverviewView({
     flowTotal > 0 ? Math.round((report.income / flowTotal) * 100) : 50;
 
   return (
-    <>
+    <div className="flex flex-col gap-5">
       {!ledger.accounts.length && (
         <section className={styles.notice}>
           <h2>Comenzá con una cuenta</h2>
@@ -54,7 +53,7 @@ export function OverviewView({
         </section>
       )}
 
-      <section className={styles.statement} aria-label="Resumen del mes">
+      <section className={`${styles.statement} !mb-0`} aria-label="Resumen del mes">
         <article className={styles.balanceCard}>
           <div className={styles.balanceTop}>
             <span className={styles.balanceLabel}>
@@ -125,44 +124,16 @@ export function OverviewView({
         </div>
       </section>
 
-      <div className={styles.grid}>
-        <section className={styles.cardPanel}>
-          <div className={styles.row}>
-            <h2>Últimos movimientos</h2>
-            {preview ? (
-              <button
-                className={`${styles.link} group`}
-                onClick={onViewAllEntries}
-              >
-                Ver todo{" "}
-                <ChevronRight
-                  size={15}
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </button>
-            ) : (
-              <Link
-                className={`${styles.link} group`}
-                href={sectionRoutes.entries}
-              >
-                Ver todo{" "}
-                <ChevronRight
-                  size={15}
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </Link>
-            )}
-          </div>
-          <EntryList
-            entries={entries}
-            accounts={accounts}
-            preview={preview}
-            onEdit={onEdit}
-          />
-        </section>
+      <RecentEntriesTable
+        entries={entries}
+        accounts={accounts}
+        categories={ledger.categories}
+        preview={preview}
+        onEdit={onEdit}
+        onViewAllEntries={onViewAllEntries}
+      />
 
-        <SpendingChart data={report.spending} total={report.expense} />
-      </div>
-    </>
+      <SpendingChart data={report.spending} total={report.expense} />
+    </div>
   );
 }

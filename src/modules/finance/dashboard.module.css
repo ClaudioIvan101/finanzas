@@ -20,7 +20,7 @@
 .toolbar,
 .month,
 .primary,
-.dashboard button,
+.dashboard button:not(dialog button),
 .row,
 .item,
 .chart,
@@ -41,8 +41,8 @@
   padding: 4px;
   gap: 2px;
 }
-.dashboard button,
-.dashboard a {
+.dashboard button:not(dialog button),
+.dashboard a:not(dialog a) {
   cursor: pointer;
   font-weight: 600;
   transition:
@@ -50,11 +50,11 @@
     color 0.2s var(--ease-out),
     transform 0.14s var(--ease-out);
 }
-.dashboard button:active:not(:disabled),
-.dashboard a:active {
+.dashboard button:not(dialog button):active:not(:disabled),
+.dashboard a:not(dialog a):active {
   transform: scale(0.98);
 }
-.dashboard button:disabled {
+.dashboard button:not(dialog button):disabled {
   cursor: default;
   opacity: 0.45;
 }
@@ -71,10 +71,11 @@
 .month button {
   justify-content: center;
   min-height: 36px;
-  padding: 0 15px;
+  padding: 0 13px;
   border-radius: 999px;
   color: var(--muted-foreground);
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 .header button:hover,
 .header nav a:hover,
@@ -430,10 +431,15 @@
   border-radius: 10px;
 }
 .bars {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 14px 36px;
   margin-top: 18px;
+}
+@media (min-width: 768px) {
+  .bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .barItem {
   display: flex;
@@ -649,6 +655,8 @@
     scrollbar-width: none;
     justify-self: start;
     margin: auto;
+    max-width: 100%;
+    overflow-x: auto;
   }
   .header nav button,
   .header nav a {

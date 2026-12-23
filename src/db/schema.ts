@@ -11,7 +11,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { Category, Entry } from "../modules/finance/domain";
+import type { Category, CategoryKind, Entry } from "../modules/finance/domain";
 import type { FinanceIconId } from "../modules/finance/icons";
 
 const money = (name: string) => bigint(name, { mode: "number" }).notNull();
@@ -86,5 +86,21 @@ export const goals = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.id] }),
     check("goal_amounts", sql`${t.amount} > 0 and ${t.saved} >= 0`),
+  ],
+);
+
+export const categories = pgTable(
+  "categories",
+  {
+    userId: text("user_id").notNull(),
+    id: uuid("id").notNull(),
+    name: text("name").notNull(),
+    kind: text("kind").$type<CategoryKind>().notNull(),
+    icon: text("icon").$type<FinanceIconId>(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    unique().on(t.userId, t.name),
+    check("category_kind", sql`${t.kind} in ('expense', 'income', 'both')`),
   ],
 );

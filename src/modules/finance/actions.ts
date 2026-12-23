@@ -18,10 +18,14 @@ export async function save(input: unknown) {
     if (error instanceof UnauthorizedError) return "Vuelve a iniciar sesión.";
     const cause = error instanceof Error ? error.cause : null;
     if (cause && typeof cause === "object" && "code" in cause) {
+      if (cause.code === "CATEGORY_IN_USE")
+        return "No se puede eliminar una categoría con movimientos o presupuestos asociados.";
+      if (cause.code === "CATEGORY_LAST")
+        return "Necesitás mantener al menos una categoría.";
       if (cause.code === "23503")
         return "La cuenta no existe o tiene movimientos asociados.";
       if (cause.code === "23505")
-        return "Ya existe esa cuenta o ese presupuesto mensual.";
+        return "Ya existe una cuenta, categoría o presupuesto con ese nombre.";
     }
     return "No se pudo guardar. Inténtalo nuevamente.";
   }

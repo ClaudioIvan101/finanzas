@@ -4,7 +4,7 @@ import {
   ArrowUpRight,
   Pencil,
 } from "lucide-react";
-import type { Entry, Resource } from "../domain";
+import type { CategoryItem, Entry, Resource } from "../domain";
 import { entryTypes, money } from "../format";
 import { getFinanceIcon } from "../icons";
 import styles from "../dashboard.module.css";
@@ -12,11 +12,13 @@ import styles from "../dashboard.module.css";
 export function EntryList({
   entries,
   accounts,
+  categories = [],
   preview = false,
   onEdit,
 }: {
   entries: Entry[];
   accounts: Record<string, string>;
+  categories?: CategoryItem[];
   preview?: boolean;
   onEdit?: (resource: Resource, id: string) => void;
 }) {
@@ -24,8 +26,14 @@ export function EntryList({
     return <p>No hay movimientos para esta selección.</p>;
   }
 
+  const categoryIcons = new Map(
+    categories.map((category) => [category.name, category.icon]),
+  );
+
   return entries.map((x) => {
-    const custom = getFinanceIcon(x.icon);
+    const custom = getFinanceIcon(
+      x.icon ?? (x.category ? categoryIcons.get(x.category) : null),
+    );
     const Icon =
       custom?.component ??
       (x.kind === "income"

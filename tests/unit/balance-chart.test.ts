@@ -31,6 +31,7 @@ it("ends at today's balance without hiding scheduled entries from the full month
     entries: [entry, { ...entry, id: "2", date: "2024-02-01" }],
     budgets: [],
     goals: [],
+    categories: [],
   };
   const today = "2024-02-01";
   const report = summarize(ledger, "2024-02", today);

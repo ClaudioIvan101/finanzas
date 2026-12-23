@@ -6,6 +6,7 @@ import { Editor, type Selection } from "./editor";
 import type { Section } from "./format";
 import { AccountsView } from "./components/accounts-view";
 import { BudgetsView } from "./components/budgets-view";
+import { CategoriesView } from "./components/categories-view";
 import { EntriesView } from "./components/entries-view";
 import { FinanceHeader } from "./components/finance-header";
 import { FinanceToolbar } from "./components/finance-toolbar";
@@ -66,7 +67,7 @@ export function Dashboard({
           <OverviewView
             ledger={ledger}
             report={report}
-            entries={report.entries.slice(0, 3)}
+            entries={report.entries.slice(0, 5)}
             accounts={accounts}
             month={month}
             today={today}
@@ -99,6 +100,16 @@ export function Dashboard({
           <BudgetsView
             budgets={report.budgets}
             spending={report.spending}
+            categories={ledger.categories}
+            preview={preview}
+            onEdit={handleEdit}
+          />
+        )}
+
+        {section === "categories" && (
+          <CategoriesView
+            categories={ledger.categories}
+            entries={report.entries}
             preview={preview}
             onEdit={handleEdit}
           />

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { categories, type Ledger } from "./domain";
+import { type Ledger } from "./domain";
 import { financeIconIds } from "./icons";
 
 const cents = z
@@ -17,7 +17,8 @@ const base = {
   amount: positive,
 };
 const name = z.string().trim().min(1).max(70);
-const category = z.enum(categories);
+const category = z.string().trim().min(1).max(70);
+const categoryKind = z.enum(["expense", "income", "both"]);
 const icon = z.preprocess(
   (value) => (value === "" ? null : value),
   z.enum(financeIconIds).nullable().optional(),
@@ -25,8 +26,16 @@ const icon = z.preprocess(
 const command = z.union([
   z.object({
     action: z.literal("delete"),
-    resource: z.enum(["entries", "accounts", "budgets", "goals"]),
+    resource: z.enum(["entries", "accounts", "budgets", "goals", "categories"]),
     id: z.uuid(),
+  }),
+  z.object({
+    id: z.uuid(),
+    action: z.enum(["create", "update"]),
+    resource: z.literal("categories"),
+    name,
+    kind: categoryKind,
+    icon,
   }),
   z.object({
     ...base,

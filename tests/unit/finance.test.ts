@@ -26,6 +26,7 @@ const ledger: Ledger = {
   ],
   budgets: [],
   goals: [],
+  categories: [],
 };
 it("includes prior balances but never counts transfers as spending or income", () => {
   const report = summarize(ledger, "2026-03");
@@ -73,4 +74,70 @@ it("guards against unsafe aggregates", () => {
       "2026-02",
     ),
   ).toThrow();
+});
+it("validates custom categories creation, update, deletion, and entry usage", async () => {
+  vi.clearAllMocks();
+  const catId = crypto.randomUUID();
+  expect(
+    await change(repo, "alice", {
+      action: "create",
+      resource: "categories",
+      id: catId,
+      name: "Mascotas",
+      kind: "expense",
+      icon: "heart-pulse",
+    }),
+  ).toBe(true);
+  expect(repo.write).toHaveBeenLastCalledWith("alice", {
+    action: "create",
+    resource: "categories",
+    id: catId,
+    name: "Mascotas",
+    kind: "expense",
+    icon: "heart-pulse",
+  });
+
+  expect(
+    await change(repo, "alice", {
+      action: "update",
+      resource: "categories",
+      id: catId,
+      name: "Veterinaria",
+      kind: "both",
+      icon: "",
+    }),
+  ).toBe(true);
+  expect(repo.write).toHaveBeenLastCalledWith("alice", {
+    action: "update",
+    resource: "categories",
+    id: catId,
+    name: "Veterinaria",
+    kind: "both",
+    icon: null,
+  });
+
+  expect(
+    await change(repo, "alice", {
+      action: "delete",
+      resource: "categories",
+      id: catId,
+    }),
+  ).toBe(true);
+
+  expect(
+    await change(repo, "alice", {
+      ...create,
+      category: "Veterinaria",
+    }),
+  ).toBe(true);
+
+  expect(
+    await change(repo, "alice", {
+      action: "create",
+      resource: "categories",
+      id: catId,
+      name: " ",
+      kind: "expense",
+    }),
+  ).toBe(false);
 });

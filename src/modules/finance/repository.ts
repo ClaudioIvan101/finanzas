@@ -1,14 +1,19 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import * as tables from "@/db/schema";
 import type { Repository } from "./application";
-import type { Ledger } from "./domain";
+import { defaultCategories, type Ledger } from "./domain";
+
+function categoryDomainError(code: "CATEGORY_IN_USE" | "CATEGORY_LAST") {
+  return Object.assign(new Error(code), { cause: { code } });
+}
 
 export const repository: Repository = {
   async load(userId) {
-    // Una sola consulta SELECT lee las 4 tablas sobre un mismo snapshot MVCC
-    // atómico en PostgreSQL (1 round-trip en lugar de 6 con BEGIN/4 SELECT/COMMIT).
-    const result = await getDb().execute(sql`
+    const db = getDb();
+    // Una sola consulta SELECT lee las 5 tablas sobre un mismo snapshot MVCC
+    // atómico en PostgreSQL (1 round-trip).
+    const result = await db.execute(sql`
       SELECT
         COALESCE(
           (
@@ -57,23 +62,185 @@ export const repository: Repository = {
             ) t
           ),
           '[]'::json
-        ) AS budgets
+        ) AS budgets,
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, name, kind, icon
+              FROM categories
+              WHERE user_id = ${userId}
+              ORDER BY name
+            ) t
+          ),
+          '[]'::json
+        ) AS categories
     `);
 
     const row = result.rows[0] as Ledger | undefined;
+    let userCategories = row?.categories ?? [];
+
+    // Primer acceso (o usuario existente tras migrar): sembrar categorías base de forma idempotente.
+    if (userCategories.length === 0) {
+      await db
+        .insert(tables.categories)
+        .values(
+          defaultCategories.map((item) => ({
+            userId,
+            id: crypto.randomUUID(),
+            name: item.name,
+            kind: item.kind,
+            icon: item.icon,
+          })),
+        )
+        .onConflictDoNothing({
+          target: [tables.categories.userId, tables.categories.name],
+        });
+
+      userCategories = await db
+        .select({
+          id: tables.categories.id,
+          name: tables.categories.name,
+          kind: tables.categories.kind,
+          icon: tables.categories.icon,
+        })
+        .from(tables.categories)
+        .where(eq(tables.categories.userId, userId))
+        .orderBy(tables.categories.name);
+    }
+
     return {
       accounts: row?.accounts ?? [],
       entries: row?.entries ?? [],
       goals: row?.goals ?? [],
       budgets: row?.budgets ?? [],
+      categories: userCategories,
     };
   },
   async write(userId, command) {
     const db = getDb();
-    const { resource, action, id, ...data } = command;
+    const { resource, action, id } = command;
+
+    if (resource === "categories") {
+      const owned = and(
+        eq(tables.categories.userId, userId),
+        eq(tables.categories.id, id),
+      );
+
+      if (action === "create") {
+        const inserted = await db
+          .insert(tables.categories)
+          .values({
+            userId,
+            id,
+            name: command.name,
+            kind: command.kind,
+            icon: command.icon ?? null,
+          })
+          .onConflictDoNothing({
+            target: [tables.categories.userId, tables.categories.id],
+          })
+          .returning({ id: tables.categories.id });
+        return inserted.length === 1;
+      }
+
+      if (action === "update") {
+        return db.transaction(async (tx) => {
+          const [current] = await tx
+            .select({ name: tables.categories.name })
+            .from(tables.categories)
+            .where(owned);
+          if (!current) return false;
+
+          await tx
+            .update(tables.categories)
+            .set({
+              name: command.name,
+              kind: command.kind,
+              icon: command.icon ?? null,
+            })
+            .where(owned);
+
+          if (current.name !== command.name) {
+            await tx
+              .update(tables.entries)
+              .set({ category: command.name })
+              .where(
+                and(
+                  eq(tables.entries.userId, userId),
+                  eq(tables.entries.category, current.name),
+                ),
+              );
+            await tx
+              .update(tables.budgets)
+              .set({ category: command.name })
+              .where(
+                and(
+                  eq(tables.budgets.userId, userId),
+                  eq(tables.budgets.category, current.name),
+                ),
+              );
+          }
+          return true;
+        });
+      }
+
+      return db.transaction(async (tx) => {
+        const [totalRow] = await tx
+          .select({ total: count() })
+          .from(tables.categories)
+          .where(eq(tables.categories.userId, userId));
+        if ((totalRow?.total ?? 0) <= 1) {
+          throw categoryDomainError("CATEGORY_LAST");
+        }
+
+        const [current] = await tx
+          .select({ name: tables.categories.name })
+          .from(tables.categories)
+          .where(owned);
+        if (!current) return false;
+
+        const [usedEntry] = await tx
+          .select({ id: tables.entries.id })
+          .from(tables.entries)
+          .where(
+            and(
+              eq(tables.entries.userId, userId),
+              eq(tables.entries.category, current.name),
+            ),
+          )
+          .limit(1);
+
+        const [usedBudget] = await tx
+          .select({ id: tables.budgets.id })
+          .from(tables.budgets)
+          .where(
+            and(
+              eq(tables.budgets.userId, userId),
+              eq(tables.budgets.category, current.name),
+            ),
+          )
+          .limit(1);
+
+        if (usedEntry || usedBudget) {
+          throw categoryDomainError("CATEGORY_IN_USE");
+        }
+
+        const deleted = await tx
+          .delete(tables.categories)
+          .where(owned)
+          .returning({ id: tables.categories.id });
+        return deleted.length === 1;
+      });
+    }
+
     const table = tables[resource];
     const owned = and(eq(table.userId, userId), eq(table.id, id));
     if (action === "create") {
+      const { resource: _r, action: _a, id: _id, ...data } = command;
+      void _r;
+      void _a;
+      void _id;
       const row = { ...data, userId, id, amount: command.amount };
       const inserted = await db
         .insert(table)
@@ -87,6 +254,10 @@ export const repository: Repository = {
         (await db.delete(table).where(owned).returning({ id: table.id }))
           .length === 1
       );
+    const { resource: _r, action: _a, id: _id, ...data } = command;
+    void _r;
+    void _a;
+    void _id;
     const query = db.update(table).set(data);
     return (await query.where(owned).returning({ id: table.id })).length === 1;
   },

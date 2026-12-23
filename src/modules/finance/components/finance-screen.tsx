@@ -6,6 +6,7 @@ import { Editor, type Selection } from "../editor";
 import type { Section } from "../format";
 import { AccountsView } from "./accounts-view";
 import { BudgetsView } from "./budgets-view";
+import { CategoriesView } from "./categories-view";
 import { EntriesView } from "./entries-view";
 import { FinanceToolbar } from "./finance-toolbar";
 import { GoalsView } from "./goals-view";
@@ -55,7 +56,7 @@ export function FinanceScreen({
         <OverviewView
           ledger={ledger}
           report={report}
-          entries={report.entries.slice(0, 3)}
+          entries={report.entries.slice(0, 5)}
           accounts={accounts}
           month={month}
           today={today}
@@ -84,6 +85,15 @@ export function FinanceScreen({
         <BudgetsView
           budgets={report.budgets}
           spending={report.spending}
+          categories={ledger.categories}
+          onEdit={handleEdit}
+        />
+      )}
+
+      {section === "categories" && (
+        <CategoriesView
+          categories={ledger.categories}
+          entries={report.entries}
           onEdit={handleEdit}
         />
       )}

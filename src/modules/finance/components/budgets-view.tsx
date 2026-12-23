@@ -105,11 +105,13 @@ function BudgetCard({
 export function BudgetsView({
   budgets,
   spending,
+  categories = [],
   preview = false,
   onEdit,
 }: {
   budgets: Ledger["budgets"];
   spending: Record<string, number>;
+  categories?: Ledger["categories"];
   preview?: boolean;
   onEdit?: (resource: Resource, id: string) => void;
 }) {
@@ -138,6 +140,10 @@ export function BudgetsView({
     0,
   );
 
+  const categoryIcons = new Map(
+    categories.map((category) => [category.name, category.icon]),
+  );
+
   return (
     <section
       aria-label="Presupuestos"
@@ -157,7 +163,7 @@ export function BudgetsView({
           title={budget.category}
           spent={spending[budget.category] ?? 0}
           limit={budget.amount}
-          icon={budget.icon}
+          icon={budget.icon ?? categoryIcons.get(budget.category)}
           onEdit={
             !preview && onEdit
               ? () => onEdit("budgets", budget.id)

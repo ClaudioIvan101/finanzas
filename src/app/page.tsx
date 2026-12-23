@@ -1,5 +1,5 @@
 import { Dashboard } from "@/modules/finance/dashboard";
-import type { Ledger } from "@/modules/finance/domain";
+import { defaultCategories, type Ledger } from "@/modules/finance/domain";
 
 const demo: Ledger = {
   accounts: [
@@ -84,6 +84,12 @@ const demo: Ledger = {
   goals: [
     { id: "trip", name: "Viaje al sur", amount: 80000000, saved: 45000000 },
   ],
+  categories: defaultCategories.map((c, index) => ({
+    id: `cat-${index + 1}`,
+    name: c.name,
+    kind: c.kind,
+    icon: c.icon,
+  })),
 };
 export default function Home() {
   return <Dashboard ledger={demo} today="2026-12-21" preview />;
