@@ -1,32 +1,33 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, SunMedium } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useIsHydrated } from "@/components/auth/use-is-hydrated";
 
-const modes = {
-  light: { label: "Claro", icon: Sun, next: "dark" },
-  dark: { label: "Oscuro", icon: Moon, next: "system" },
-  system: { label: "Automático", icon: Monitor, next: "light" },
-} as const;
-
 export function ThemePicker() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const hydrated = useIsHydrated();
-  const current = hydrated && (theme === "light" || theme === "dark") ? theme : "system";
-  const { label, icon: Icon, next } = modes[current];
-  const description = `Tema: ${label}. Cambiar a ${modes[next].label}`;
+  const isDark = hydrated && resolvedTheme === "dark";
+  const next = isDark ? "light" : "dark";
+  const description = isDark
+    ? "Tema oscuro. Cambiar a modo claro"
+    : "Tema claro. Cambiar a modo oscuro";
 
   return (
     <button
       type="button"
       title={description}
       aria-label={description}
+      aria-pressed={isDark}
       disabled={!hydrated}
       onClick={() => setTheme(next)}
-      className="relative size-8 items-center justify-center rounded-full bg-card text-muted-foreground before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="relative inline-flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground/75 outline-none transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:border-primary/40 hover:bg-accent hover:text-ink active:scale-95 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring/35"
     >
-      <Icon aria-hidden size={16} />
+      {isDark ? (
+        <SunMedium aria-hidden size={18} strokeWidth={2} />
+      ) : (
+        <Moon aria-hidden size={17} strokeWidth={2} />
+      )}
     </button>
   );
 }

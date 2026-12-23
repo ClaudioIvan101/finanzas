@@ -16,7 +16,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             width={34}
             height={34}
             priority
-            className="size-[34px] brand-mark object-contain"
+            className="size-[34px] object-contain"
           />
           <span className="text-lg font-semibold tracking-tight text-foreground">
             MiSaaS
@@ -51,7 +51,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               width={32}
               height={32}
               priority
-              className="size-8 brand-mark object-contain"
+              className="size-8 object-contain"
             />
             <span className="text-lg font-semibold tracking-tight text-foreground">
               MiSaaS

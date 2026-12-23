@@ -1,16 +1,16 @@
 # MiSaaS design system
 
 ## Direction
-A monthly financial statement, not a wall of tiles. A central floating navigation pill sits between the brand and account control. One uninterrupted indigo surface pairs the largest figure with its daily history. Below it, spending composition and the latest entries share open space. Keep account lists, budgets and goals in their own views. No square motifs, background grids or KPI tiles.
+A calm, crisp monthly financial statement built around the real MiSaaS emerald mark (`#078568`). Equal left and right content edges (`max-width: 1140px`), central floating navigation pill between brand and account control, one compact focal balance statement on the overview paired with a quiet daily history sparkline, and balanced cards below. Accounts, budgets, and goals share one consistent 3-column card grid.
 
 ## Color
-Use the Índigo choice from Finanzas v2. Base #3f47c4; deep surface 44% base with black, hover 72%, focus 88% with white, dark ink 62%, soft tint 13%. Light canvas #f3f4f3 and ink #111a1b; dark canvas #0d1112 and ink #e8eeee. Use green for income, neutral ink for ordinary expenses and red for action-required conditions. Never communicate status by color alone.
+Brand primary `#078568` (white text contrast ≥4.5:1), hover `#066f57`, deep forest `#054a3a`, soft tint `#eaf5f2`. Light canvas `#f6f8f7`, card `#ffffff`, foreground `#0f1f1b`, muted `#52635f`, border `#e2e8e6`. Dark canvas `#0b1210`, card `#111b18`, ink `#3cc9a5`, foreground `#ecf4f1`, border `#1f2f2a`. Use brand green with explicit `+` sign for income, neutral ink for ordinary expenses, and `#c93636` / `#f08080` for over-budget or destructive states. Never use violet/indigo or communicate status by color alone.
 
 ## Typography
-Manrope with tabular figures. Desktop total 56px / 800, page 32px / 800, headings 20px / 800, controls 14px / 700. Use rem units and reduce the display scale at narrow widths. Keep ARS amounts exact.
+Manrope with tabular figures (`tabular-nums`). Balance focal figure ~38px / 800, page title ~26px / 800, card headings ~16px / 700, controls ~13–14px / 600. Keep ARS amounts exact.
 
 ## Interaction
-Use a 200ms ease-out for controls; respect reduced motion. Daily balances respond to pointer, touch and arrow keys. Keep amounts visible immediately. Actual data uses solid marks; never extend an estimate as an observed balance.
+Use 200ms `cubic-bezier(0.22, 1, 0.36, 1)` transitions; respect `prefers-reduced-motion`. Interactive cards lift 2px on hover, buttons step on hover and press subtly (`scale(0.98)`). Daily balance sparkline responds to pointer, touch, and arrow keys.
 
 ## Implementation
-Global tokens in src/app/globals.css, component styles in src/modules/finance/dashboard.module.css. Share the same dashboard between the public sample and private ledger. On small screens move navigation to its own line and stack balance and history.
+Global tokens live in `src/app/globals.css`. Layout styles live in `src/modules/finance/dashboard.module.css` and Tailwind semantic tokens across view components. Display `public/logo.png` natively without color filters.

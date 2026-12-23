@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import type { Entry, Resource } from "../domain";
 import { entryTypes, money } from "../format";
+import { getFinanceIcon } from "../icons";
 import styles from "../dashboard.module.css";
 
 export function EntryList({
@@ -24,16 +25,18 @@ export function EntryList({
   }
 
   return entries.map((x) => {
+    const custom = getFinanceIcon(x.icon);
     const Icon =
-      x.kind === "income"
+      custom?.component ??
+      (x.kind === "income"
         ? ArrowDownLeft
         : x.kind === "expense"
           ? ArrowUpRight
-          : ArrowLeftRight;
+          : ArrowLeftRight);
 
     return (
       <div key={x.id} className={styles.item}>
-        <span className={styles[x.kind]} title={entryTypes[x.kind]}>
+        <span className={styles[x.kind]} title={custom?.label ?? entryTypes[x.kind]}>
           <Icon size={19} />
         </span>
         <div>

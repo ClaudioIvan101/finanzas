@@ -1,36 +1,72 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import * as tables from "@/db/schema";
 import type { Repository } from "./application";
+import type { Ledger } from "./domain";
 
 export const repository: Repository = {
   async load(userId) {
-    const { accounts, entries, budgets, goals } = tables;
-    return getDb().transaction(
-      async (tx) => ({
-        accounts: await tx
-          .select()
-          .from(accounts)
-          .where(eq(accounts.userId, userId))
-          .orderBy(accounts.name),
-        entries: await tx
-          .select()
-          .from(entries)
-          .where(eq(entries.userId, userId))
-          .orderBy(desc(entries.date), entries.id),
-        goals: await tx
-          .select()
-          .from(goals)
-          .where(eq(goals.userId, userId))
-          .orderBy(goals.name),
-        budgets: await tx
-          .select()
-          .from(budgets)
-          .where(eq(budgets.userId, userId))
-          .orderBy(budgets.category),
-      }),
-      { isolationLevel: "repeatable read", accessMode: "read only" },
-    );
+    // Una sola consulta SELECT lee las 4 tablas sobre un mismo snapshot MVCC
+    // atómico en PostgreSQL (1 round-trip en lugar de 6 con BEGIN/4 SELECT/COMMIT).
+    const result = await getDb().execute(sql`
+      SELECT
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, name, amount, icon
+              FROM accounts
+              WHERE user_id = ${userId}
+              ORDER BY name
+            ) t
+          ),
+          '[]'::json
+        ) AS accounts,
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, name, amount, kind, category, account, destination, date::text AS date, icon
+              FROM entries
+              WHERE user_id = ${userId}
+              ORDER BY date DESC, id
+            ) t
+          ),
+          '[]'::json
+        ) AS entries,
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, name, amount, saved
+              FROM goals
+              WHERE user_id = ${userId}
+              ORDER BY name
+            ) t
+          ),
+          '[]'::json
+        ) AS goals,
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, category, month, amount, icon
+              FROM budgets
+              WHERE user_id = ${userId}
+              ORDER BY category
+            ) t
+          ),
+          '[]'::json
+        ) AS budgets
+    `);
+
+    const row = result.rows[0] as Ledger | undefined;
+    return {
+      accounts: row?.accounts ?? [],
+      entries: row?.entries ?? [],
+      goals: row?.goals ?? [],
+      budgets: row?.budgets ?? [],
+    };
   },
   async write(userId, command) {
     const db = getDb();

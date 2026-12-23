@@ -9,46 +9,45 @@ export function SpendingChart({
   total: number;
 }) {
   const groups = Object.entries(data).sort((a, b) => b[1] - a[1]);
-  const palette = groups.map((_, i) => {
-    const intensity = 100 - (i * 78) / Math.max(groups.length - 1, 1);
-    return "color-mix(in srgb,var(--primary) " + intensity + "%,white)";
-  });
-  const slices = groups.map(([, value], i) => {
-    const start =
-      (groups.slice(0, i).reduce((sum, item) => sum + item[1], 0) / total) *
-      100;
-    return (
-      palette[i] + " " + start + "% " + (start + (value / total) * 100) + "%"
-    );
-  });
 
   return (
-    <section className={styles.panel}>
-      <h2>Gastos por categoría</h2>
+    <section className={styles.cardPanel}>
+      <div className={styles.row}>
+        <h2>Gastos del mes</h2>
+        {total > 0 && (
+          <span className={styles.subtleMeta}>{money(total)}</span>
+        )}
+      </div>
+
       {total ? (
-        <div className={styles.chart}>
-          <div
-            className={styles.ring}
-            style={{ background: "conic-gradient(" + slices.join(",") + ")" }}
-          >
-            <span>
-              {groups.length}
-              <small>Categorías</small>
-            </span>
-          </div>
-          <ul>
-            {groups.map(([name, value], i) => (
-              <li key={name}>
-                <i style={{ background: palette[i] }} />
-                {name}
-                <span>{money(value)}</span>
-                <b>{Math.round((value / total) * 100)}%</b>
+        <ul className={styles.bars} aria-label="Gastos por categoría">
+          {groups.map(([name, value], i) => {
+            const pct = Math.round((value / total) * 100);
+            const widthPct = Math.max(4, Math.round((value / total) * 100));
+            const opacity = Math.max(0.38, 1 - i * 0.16);
+            return (
+              <li key={name} className={styles.barItem}>
+                <div className={styles.barHead}>
+                  <span className={styles.catName}>{name}</span>
+                  <span className={styles.barValues}>
+                    <strong>{money(value)}</strong>
+                    <small>{pct}%</small>
+                  </span>
+                </div>
+                <div className={styles.barTrack} aria-hidden="true">
+                  <div
+                    className={styles.barFill}
+                    style={{ width: `${widthPct}%`, opacity }}
+                  />
+                </div>
               </li>
-            ))}
-          </ul>
-        </div>
+            );
+          })}
+        </ul>
       ) : (
-        <p>Al registrar un gasto verás cómo se distribuye tu dinero.</p>
+        <p className={styles.emptyText}>
+          Al registrar un gasto verás cómo se distribuye tu dinero.
+        </p>
       )}
     </section>
   );

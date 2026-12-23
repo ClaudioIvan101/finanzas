@@ -34,14 +34,18 @@ export function EntriesView({
   );
 
   return (
-    <div className={styles.details}>
-      <section className={styles.panel}>
+    <section className={styles.details}>
+      <div className={styles.panel}>
         <div className={styles.row}>
           <h2>Movimientos</h2>
+          <span className={styles.subtleMeta}>
+            {filtered.length}{" "}
+            {filtered.length === 1 ? "registro" : "registros"}
+          </span>
         </div>
 
         <div className={styles.filters}>
-          <ListFilter size={18} />
+          <ListFilter size={17} className="shrink-0 text-muted-foreground" />
           <input
             aria-label="Buscar"
             placeholder="Buscar descripción o categoría"
@@ -80,7 +84,7 @@ export function EntriesView({
           preview={preview}
           onEdit={onEdit}
         />
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

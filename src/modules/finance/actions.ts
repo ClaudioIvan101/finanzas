@@ -1,13 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireUser, UnauthorizedError } from "@/lib/auth";
 import { change } from "./application";
+import { sectionRoutes } from "./format";
 import { repository } from "./repository";
+import { financeCacheTag } from "./server";
 
 export async function save(input: unknown) {
+  let userId: string;
   try {
     const user = await requireUser();
+    userId = user.id;
     if (!(await change(repository, user.id, input)))
       return "Revisa los datos o actualiza la página para ver los cambios recientes.";
   } catch (error) {
@@ -21,6 +25,9 @@ export async function save(input: unknown) {
     }
     return "No se pudo guardar. Inténtalo nuevamente.";
   }
-  revalidatePath("/dashboard");
+  updateTag(financeCacheTag(userId));
+  for (const route of Object.values(sectionRoutes)) {
+    revalidatePath(route);
+  }
   return null;
 }

@@ -1,3 +1,5 @@
+import type { FinanceIconId } from "./icons";
+
 export const categories = [
   "Comida",
   "Vivienda",
@@ -11,7 +13,12 @@ export const categories = [
   "Otros",
 ] as const;
 export type Category = (typeof categories)[number];
-export type Account = { id: string; name: string; amount: number };
+export type Account = {
+  id: string;
+  name: string;
+  amount: number;
+  icon?: FinanceIconId | null;
+};
 export type Entry = Account & {
   account: string;
   destination: string | null;
@@ -22,7 +29,13 @@ export type Entry = Account & {
 export type Ledger = {
   accounts: Account[];
   entries: Entry[];
-  budgets: { id: string; category: Category; month: string; amount: number }[];
+  budgets: {
+    id: string;
+    category: Category;
+    month: string;
+    amount: number;
+    icon?: FinanceIconId | null;
+  }[];
   goals: (Account & { saved: number })[];
 };
 export type Resource = keyof Ledger;

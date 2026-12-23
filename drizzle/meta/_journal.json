@@ -8,6 +8,13 @@
       "when": 1797837032933,
       "tag": "0000_cute_susan_delgado",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797991628081,
+      "tag": "0001_tidy_stranger",
+      "breakpoints": true
     }
   ]
 }

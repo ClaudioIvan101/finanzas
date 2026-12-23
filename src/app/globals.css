@@ -33,57 +33,65 @@
 }
 
 :root {
-  --background: #f3f4f3;
-  --foreground: #111a1b;
-  --card: #fdfdfc;
+  --background: #f6f8f7;
+  --foreground: #0f1f1b;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #3f47c4;
-  --primary-foreground: #fff;
-  --deep: color-mix(in srgb, var(--primary) 44%, black);
-  --ink: var(--primary);
-  --secondary: #eceeed;
+  --primary: #078568;
+  --primary-hover: #066f57;
+  --primary-foreground: #ffffff;
+  --deep: #054a3a;
+  --ink: #078568;
+  --secondary: #edf2f0;
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: #5d6869;
-  --accent: color-mix(in srgb, var(--primary) 13%, white);
-  --accent-foreground: var(--ink);
-  --good: #1d7745;
-  --goodbg: #e3f3e8;
-  --destructive: #bf3838;
-  --border: #e0e4e3;
-  --input: #d2d8d7;
-  --ring: color-mix(in srgb, var(--primary) 88%, white);
-  --radius: 0.625rem;
+  --muted-foreground: #52635f;
+  --accent: #eaf5f2;
+  --accent-foreground: #055c47;
+  --good: #078568;
+  --goodbg: #e6f4f0;
+  --destructive: #c93636;
+  --border: #e2e8e6;
+  --input: #d1dbd7;
+  --ring: #078568;
+  --radius: 0.75rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 :root.dark {
   color-scheme: dark;
-  --background: #0d1112;
-  --foreground: #e8eeee;
-  --card: #161c1e;
-  --secondary: #1f2628;
-  --muted-foreground: #a0abac;
-  --border: #263032;
-  --input: #34403f;
-  --ink: color-mix(in srgb, var(--primary) 62%, white);
-  --accent: color-mix(in srgb, var(--ink) 15%, var(--card));
-  --good: #63c78d;
-  --goodbg: #63c78d22;
+  --background: #0b1210;
+  --foreground: #ecf4f1;
+  --card: #111b18;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #078568;
+  --primary-hover: #099978;
+  --primary-foreground: #ffffff;
+  --deep: #07382c;
+  --ink: #3cc9a5;
+  --secondary: #16221e;
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: #93a6a0;
+  --accent: #162924;
+  --accent-foreground: #7ee0c5;
+  --good: #4cd6b1;
+  --goodbg: #132d25;
   --destructive: #f08080;
+  --border: #1f2f2a;
+  --input: #2a3e38;
+  --ring: #3cc9a5;
 }
-.brand-mark {
-  filter: hue-rotate(80deg) saturate(0.86);
-}
+
 body {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-:where(a, button, select, input):focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 3px;
-}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -93,5 +101,9 @@ body {
   }
   html {
     @apply font-sans;
+  }
+  :where(a, button):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ring) 65%, transparent);
+    outline-offset: 2px;
   }
 }

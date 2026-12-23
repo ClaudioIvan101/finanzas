@@ -1,17 +1,76 @@
+"use client";
+
 import { useEffect, useRef, useState, useTransition } from "react";
-import { X } from "lucide-react";
-import { categories, type Ledger, type Resource } from "./domain";
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  ChevronDown,
+  Target,
+  Trash2,
+  Wallet,
+  X,
+} from "lucide-react";
+import { categories, type Entry, type Ledger, type Resource } from "./domain";
+import type { FinanceIconId } from "./icons";
+import { IconPicker } from "./components/icon-picker";
 import { save } from "./actions";
 
 export type Selection = { resource: Resource; id: string };
+
 export const labels = {
   accounts: "cuenta",
   entries: "movimiento",
   budgets: "presupuesto",
   goals: "meta",
 };
+
 const decimal = (amount = 0) => (amount / 100).toFixed(2).replace(".", ",");
 const moneyPattern = "-?[0-9]{1,11}([.,][0-9]{1,2})?";
+
+const fieldClass =
+  "mt-1.5 block h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-medium text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/70 hover:border-foreground/25 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60";
+
+const kindOptions: { value: Entry["kind"]; label: string }[] = [
+  { value: "expense", label: "Gasto" },
+  { value: "income", label: "Ingreso" },
+  { value: "transfer", label: "Transferencia" },
+];
+
+function SelectField({
+  label,
+  name,
+  defaultValue,
+  required,
+  children,
+}: {
+  label: string;
+  name: string;
+  defaultValue?: string | undefined;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block text-xs font-semibold text-muted-foreground">
+      {label}
+      <span className="relative mt-1.5 block">
+        <select
+          name={name}
+          required={required}
+          defaultValue={defaultValue}
+          className="block h-10 w-full appearance-none rounded-xl border border-input bg-background pl-3 pr-9 text-sm font-medium text-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/25 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60"
+        >
+          {children}
+        </select>
+        <ChevronDown
+          size={15}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
+        />
+      </span>
+    </label>
+  );
+}
 
 export function Editor({
   ledger,
@@ -29,14 +88,19 @@ export function Editor({
   const { resource, id } = selection;
   const row = ledger[resource].find((x) => x.id === id);
   const entry = row && "kind" in row ? row : null;
-  const [kind, setKind] = useState(entry?.kind ?? "expense");
+  const [kind, setKind] = useState<Entry["kind"]>(entry?.kind ?? "expense");
+  const initialIcon =
+    row && "icon" in row ? (row.icon ?? null) : null;
+  const [icon, setIcon] = useState<FinanceIconId | null>(initialIcon);
   const [removing, setRemoving] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+
   const transfer = kind === "transfer";
   const accountOptions = ledger.accounts.map((x) => (
     <option value={x.id} key={x.id}>
@@ -57,6 +121,7 @@ export function Editor({
       : resource === "accounts" || resource === "goals"
         ? "Nueva"
         : "Nuevo";
+
   return (
     <dialog
       ref={dialog}
@@ -64,11 +129,17 @@ export function Editor({
         event.preventDefault();
         if (!pending) close();
       }}
+      onClick={(event) => {
+        if (event.target === dialog.current && !pending) close();
+      }}
       aria-labelledby="editor-title"
-      className="m-auto max-h-[92dvh] w-[min(94vw,440px)] rounded-3xl p-6 bg-card text-foreground shadow-xl backdrop:bg-primary/30"
+      className="m-auto flex max-h-[92dvh] w-[min(94vw,460px)] flex-col overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-[0_24px_60px_rgba(15,31,27,0.16)] backdrop:bg-foreground/30 backdrop:backdrop-blur-[2px]"
     >
-      <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-xl font-semibold" id="editor-title">
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
+        <h2
+          className="text-lg font-bold tracking-[-0.02em] text-foreground"
+          id="editor-title"
+        >
           {title} {labels[resource]}
         </h2>
         <button
@@ -76,17 +147,21 @@ export function Editor({
           disabled={pending}
           aria-label="Cerrar"
           onClick={close}
+          className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-95 disabled:opacity-50"
         >
-          <X />
+          <X size={18} />
         </button>
       </div>
+
       <form
+        className="flex min-h-0 flex-1 flex-col"
         onSubmit={(event) => {
           event.preventDefault();
           const data = Object.fromEntries(new FormData(event.currentTarget));
           if (entry || resource === "entries") {
-            if (transfer && data.account === data.destination)
-              return setMessage("Elige dos cuentas distintas.");
+            if (transfer && data.account === data.destination) {
+              return setMessage("Elegí dos cuentas distintas.");
+            }
           }
           const input = {
             ...data,
@@ -102,188 +177,309 @@ export function Editor({
               if (error) setMessage(error);
               else close();
             } catch {
-              setMessage("No se pudo confirmar el cambio. Revisa tu conexión.");
+              setMessage("No se pudo confirmar el cambio. Revisá tu conexión.");
             }
           });
         }}
       >
         <fieldset
           disabled={pending}
-          className="grid gap-4 text-sm font-medium [&_input]:mt-1 [&_input]:block [&_input]:w-full [&_input]:rounded-xl [&_input]:border [&_input]:p-3 [&_select]:mt-1 [&_select]:block [&_select]:w-full [&_select]:rounded-xl [&_select]:border [&_select]:p-3"
+          className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-4"
         >
           {removing ? (
-            <p>Esta acción no se puede deshacer.</p>
+            <p className="py-2 text-sm leading-relaxed text-muted-foreground">
+              Esta acción no se puede deshacer. Se eliminará{" "}
+              <strong className="font-semibold text-foreground">
+                {row && "name" in row
+                  ? row.name
+                  : row && "category" in row
+                    ? row.category
+                    : `este ${labels[resource]}`}
+              </strong>{" "}
+              de forma permanente.
+            </p>
           ) : (
             <>
               {resource === "entries" && (
-                <label>
-                  Tipo
-                  <select
-                    name="kind"
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value as typeof kind)}
+                <div>
+                  <input type="hidden" name="kind" value={kind} />
+                  <div
+                    role="group"
+                    aria-label="Tipo de movimiento"
+                    className="grid grid-cols-3 gap-1 rounded-xl bg-secondary p-1"
                   >
-                    <option value="expense">Gasto</option>
-                    <option value="income">Ingreso</option>
-                    <option
-                      value="transfer"
-                      disabled={ledger.accounts.length < 2}
-                    >
-                      Transferencia
-                      {ledger.accounts.length < 2
-                        ? " (requiere dos cuentas)"
-                        : ""}
-                    </option>
-                  </select>
-                </label>
+                    {kindOptions.map((option) => {
+                      const disabled =
+                        option.value === "transfer" &&
+                        ledger.accounts.length < 2;
+                      const active = kind === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          disabled={disabled}
+                          title={
+                            disabled
+                              ? "Necesitás al menos dos cuentas para transferir"
+                              : undefined
+                          }
+                          aria-pressed={active}
+                          onClick={() => {
+                            setKind(option.value);
+                            setMessage("");
+                          }}
+                          className={
+                            "h-8 rounded-lg text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 " +
+                            (active
+                              ? "bg-card text-foreground shadow-sm"
+                              : "text-muted-foreground hover:text-foreground")
+                          }
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
+
               {resource !== "budgets" && (
-                <label>
+                <label className="block text-xs font-semibold text-muted-foreground">
                   {resource === "entries" ? "Descripción" : "Nombre"}
                   <input
                     required
                     name="name"
                     maxLength={70}
+                    placeholder={
+                      resource === "entries"
+                        ? "Ej: Supermercado"
+                        : resource === "accounts"
+                          ? "Ej: Banco principal"
+                          : "Ej: Viaje"
+                    }
                     defaultValue={row && "name" in row ? row.name : ""}
+                    className={fieldClass}
                   />
                 </label>
               )}
-              <label>
-                {amountLabel} (ARS)
-                <input
-                  required
-                  pattern={moneyPattern}
-                  inputMode="decimal"
-                  name="amount"
-                  placeholder="0,00"
-                  defaultValue={
-                    row
-                      ? decimal(row.amount)
-                      : resource === "accounts"
-                        ? "0"
-                        : ""
-                  }
-                />
-              </label>
-              {resource === "entries" && (
+
+              {resource === "entries" ? (
                 <>
-                  <label>
-                    Fecha
-                    <input
-                      type="date"
-                      name="date"
-                      required
-                      defaultValue={
-                        entry?.date ??
-                        (today.startsWith(month) ? today : month + "-01")
-                      }
-                    />
-                  </label>
-                  <label>
-                    {transfer ? "Origen" : "Cuenta"}
-                    <select
-                      required
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <label className="block text-xs font-semibold text-muted-foreground">
+                      {amountLabel} (ARS)
+                      <input
+                        required
+                        pattern={moneyPattern}
+                        inputMode="decimal"
+                        name="amount"
+                        placeholder="0,00"
+                        defaultValue={row ? decimal(row.amount) : ""}
+                        className={`${fieldClass} tabular-nums`}
+                      />
+                    </label>
+                    <label className="block text-xs font-semibold text-muted-foreground">
+                      Fecha
+                      <input
+                        type="date"
+                        name="date"
+                        required
+                        defaultValue={
+                          entry?.date ??
+                          (today.startsWith(month) ? today : month + "-01")
+                        }
+                        className={`${fieldClass} tabular-nums`}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <SelectField
+                      label={transfer ? "Origen" : "Cuenta"}
                       name="account"
+                      required
                       defaultValue={entry?.account}
                     >
                       {accountOptions}
-                    </select>
-                  </label>
-                  {transfer && (
-                    <label>
-                      Destino
-                      <select
-                        required
+                    </SelectField>
+
+                    {transfer ? (
+                      <SelectField
+                        label="Destino"
                         name="destination"
+                        required
                         defaultValue={
                           entry?.destination ?? ledger.accounts[1]?.id
                         }
                       >
                         {accountOptions}
-                      </select>
+                      </SelectField>
+                    ) : (
+                      <SelectField
+                        label="Categoría"
+                        name="category"
+                        defaultValue={
+                          row && "category" in row
+                            ? (row.category ?? undefined)
+                            : undefined
+                        }
+                      >
+                        {categoryOptions}
+                      </SelectField>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <label className="block text-xs font-semibold text-muted-foreground">
+                    {amountLabel} (ARS)
+                    <input
+                      required
+                      pattern={moneyPattern}
+                      inputMode="decimal"
+                      name="amount"
+                      placeholder="0,00"
+                      defaultValue={
+                        row
+                          ? decimal(row.amount)
+                          : resource === "accounts"
+                            ? "0"
+                            : ""
+                      }
+                      className={`${fieldClass} tabular-nums`}
+                    />
+                  </label>
+
+                  {resource === "budgets" && (
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      <SelectField
+                        label="Categoría"
+                        name="category"
+                        defaultValue={
+                          row && "category" in row
+                            ? (row.category ?? undefined)
+                            : undefined
+                        }
+                      >
+                        {categoryOptions}
+                      </SelectField>
+                      <label className="block text-xs font-semibold text-muted-foreground">
+                        Mes
+                        <input
+                          type="month"
+                          required
+                          name="month"
+                          defaultValue={month}
+                          className={`${fieldClass} tabular-nums`}
+                        />
+                      </label>
+                    </div>
+                  )}
+
+                  {resource === "goals" && (
+                    <label className="block text-xs font-semibold text-muted-foreground">
+                      Ahorrado (ARS)
+                      <input
+                        name="saved"
+                        required
+                        inputMode="decimal"
+                        pattern={moneyPattern}
+                        defaultValue={decimal(
+                          row && "saved" in row ? row.saved : 0,
+                        )}
+                        className={`${fieldClass} tabular-nums`}
+                      />
+                      <span className="mt-1 block font-normal text-muted-foreground">
+                        Seguimiento manual. No modifica el saldo de tus cuentas.
+                      </span>
                     </label>
                   )}
                 </>
               )}
-              {(resource === "budgets" ||
-                (resource === "entries" && !transfer)) && (
-                <label>
-                  Categoría
-                  <select
-                    name="category"
-                    defaultValue={
-                      row && "category" in row
-                        ? (row.category ?? undefined)
-                        : undefined
-                    }
-                  >
-                    {categoryOptions}
-                  </select>
-                </label>
-              )}
-              {resource === "budgets" && (
-                <label>
-                  Mes
-                  <input
-                    type="month"
-                    required
-                    name="month"
-                    defaultValue={month}
-                  />
-                </label>
-              )}
-              {resource === "goals" && (
-                <label>
-                  Ahorrado (ARS)
-                  <input
-                    name="saved"
-                    required
-                    inputMode="decimal"
-                    pattern={moneyPattern}
-                    defaultValue={decimal(
-                      row && "saved" in row ? row.saved : 0,
-                    )}
-                  />{" "}
-                  <small>
-                    Seguimiento manual. No modifica el saldo de tus cuentas.
-                  </small>
-                </label>
+
+              {resource !== "goals" && (
+                <IconPicker
+                  value={icon}
+                  onChange={setIcon}
+                  defaultIcon={
+                    resource === "accounts"
+                      ? Wallet
+                      : resource === "budgets"
+                        ? Target
+                        : kind === "income"
+                          ? ArrowDownLeft
+                          : kind === "transfer"
+                            ? ArrowLeftRight
+                            : ArrowUpRight
+                  }
+                  defaultLabel={
+                    resource === "accounts"
+                      ? "Billetera"
+                      : resource === "budgets"
+                        ? "Objetivo"
+                        : kind === "income"
+                          ? "Ingreso"
+                          : kind === "transfer"
+                            ? "Transferencia"
+                            : "Gasto"
+                  }
+                />
               )}
             </>
           )}
+
           {message && (
-            <p role="alert" className="text-red-700">
+            <p
+              role="alert"
+              className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+            >
               {message}
             </p>
           )}
-          <div className="mt-2 flex items-center justify-between gap-3">
-            {row && (
-              <button
-                className="text-red-700"
-                type="button"
-                onClick={() => {
-                  setMessage("");
-                  setRemoving(!removing);
-                }}
-              >
-                {removing ? "Cancelar" : "Eliminar"}
-              </button>
-            )}
-            <button
-              type="submit"
-              className={
-                "flex-1 rounded-xl p-3 font-semibold text-white " +
-                (removing ? "bg-red-700" : "bg-primary")
-              }
-            >
-              {pending
-                ? "Guardando…"
-                : removing
-                  ? "Confirmar eliminación"
-                  : "Guardar"}
-            </button>
-          </div>
         </fieldset>
+
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-5 py-3.5">
+          {row ? (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setMessage("");
+                setRemoving(!removing);
+              }}
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 active:scale-[0.98] disabled:opacity-50"
+            >
+              {!removing && <Trash2 size={15} aria-hidden="true" />}
+              {removing ? "Cancelar" : "Eliminar"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={close}
+              className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-[0.98] disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+          )}
+
+          <button
+            type="submit"
+            disabled={pending}
+            className={
+              "inline-flex h-10 min-w-[120px] items-center justify-center rounded-xl px-5 text-sm font-semibold text-white transition-all active:scale-[0.98] disabled:opacity-60 " +
+              (removing
+                ? "bg-destructive hover:opacity-90"
+                : "bg-primary hover:bg-[var(--primary-hover)]")
+            }
+          >
+            {pending
+              ? "Guardando…"
+              : removing
+                ? "Confirmar"
+                : "Guardar"}
+          </button>
+        </div>
       </form>
     </dialog>
   );

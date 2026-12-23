@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, ChevronRight } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronRight,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import { balanceSeries } from "../balance-series";
 import type { Entry, Ledger, Resource, summarize } from "../domain";
 import { money, sectionRoutes } from "../format";
@@ -30,65 +36,120 @@ export function OverviewView({
   onViewAllEntries?: () => void;
 }) {
   const currentMonth = today.slice(0, 7);
+  const net = report.income - report.expense;
+  const netState = net > 0 ? "positive" : net < 0 ? "negative" : "neutral";
+  const flowTotal = report.income + report.expense;
+  const incomePct =
+    flowTotal > 0 ? Math.round((report.income / flowTotal) * 100) : 50;
 
   return (
     <>
       {!ledger.accounts.length && (
-        <section className={styles.panel}>
-          <h2>Comienza con una cuenta</h2>
+        <section className={styles.notice}>
+          <h2>Comenzá con una cuenta</h2>
           <p>
-            Agrega tu efectivo o una cuenta bancaria con su saldo inicial en
-            pesos argentinos. Luego registra tu primer ingreso o gasto.
+            Agregá tu efectivo o una cuenta bancaria con su saldo inicial en
+            pesos argentinos. Luego registrá tu primer ingreso o gasto.
           </p>
         </section>
       )}
 
-      <section className={styles.hero}>
-        <div>
-          <small>
-            {month > currentMonth ? "Saldo proyectado" : "Saldo total"} · ARS
-          </small>
-          <strong>{money(report.total)}</strong>
-          <span className={styles.net}>
-            {report.income > report.expense ? "+" : ""}
-            {money(report.income - report.expense)} netos este mes
-          </span>
-          <div className={styles.flows}>
-            <div>
-              <small>
-                <ArrowDownLeft size={18} />
-                Ingresos
-              </small>
-              {money(report.income)}
-            </div>
-            <div>
-              <small>
-                <ArrowUpRight size={18} />
-                Gastos
-              </small>
-              {money(report.expense)}
-            </div>
+      <section className={styles.statement} aria-label="Resumen del mes">
+        <article className={styles.balanceCard}>
+          <div className={styles.balanceTop}>
+            <span className={styles.balanceLabel}>
+              {month > currentMonth ? "Saldo proyectado" : "Saldo disponible"} ·
+              ARS
+            </span>
+            {!preview && (
+              <Link
+                href={sectionRoutes.accounts}
+                aria-label="Ver cuentas"
+                className={styles.balanceAction}
+              >
+                <ArrowUpRight size={17} strokeWidth={2.1} />
+              </Link>
+            )}
           </div>
+
+          <strong className={styles.balanceValue}>{money(report.total)}</strong>
+
+          <div className={styles.balanceMeta}>
+            <span className={styles.balancePill} data-state={netState}>
+              {net > 0 ? (
+                <TrendingUp size={13} aria-hidden="true" />
+              ) : net < 0 ? (
+                <TrendingDown size={13} aria-hidden="true" />
+              ) : null}
+              {net > 0 ? "+" : ""}
+              {money(net)}
+            </span>
+            <span className={styles.balanceHint}>netos este mes</span>
+          </div>
+        </article>
+
+        <div className={styles.statementRight}>
+          <div className={styles.flowSummary}>
+            <div className={styles.flowRow}>
+              <div className={styles.flowStat}>
+                <small>
+                  <ArrowDownLeft size={14} className={styles.flowIncomeIcon} />
+                  Ingresos
+                </small>
+                <span className={styles.flowIncomeValue}>
+                  {money(report.income)}
+                </span>
+              </div>
+              <div className={`${styles.flowStat} ${styles.flowStatEnd}`}>
+                <small>
+                  <ArrowUpRight size={14} className={styles.flowExpenseIcon} />
+                  Gastos
+                </small>
+                <span>{money(report.expense)}</span>
+              </div>
+            </div>
+            {flowTotal > 0 && (
+              <div className={styles.flowRatio} aria-hidden="true">
+                <span
+                  className={styles.flowRatioIn}
+                  style={{ width: `${incomePct}%` }}
+                />
+              </div>
+            )}
+          </div>
+
+          <BalanceChart
+            key={month}
+            values={balanceSeries(report.entries, report.total, month, today)}
+          />
         </div>
-        <BalanceChart
-          key={month}
-          values={balanceSeries(report.entries, report.total, month, today)}
-        />
       </section>
 
       <div className={styles.grid}>
-        <SpendingChart data={report.spending} total={report.expense} />
-
-        <section className={styles.panel}>
+        <section className={styles.cardPanel}>
           <div className={styles.row}>
             <h2>Últimos movimientos</h2>
             {preview ? (
-              <button className={styles.link} onClick={onViewAllEntries}>
-                Ver todo <ChevronRight size={15} />
+              <button
+                className={`${styles.link} group`}
+                onClick={onViewAllEntries}
+              >
+                Ver todo{" "}
+                <ChevronRight
+                  size={15}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
               </button>
             ) : (
-              <Link className={styles.link} href={sectionRoutes.entries}>
-                Ver todo <ChevronRight size={15} />
+              <Link
+                className={`${styles.link} group`}
+                href={sectionRoutes.entries}
+              >
+                Ver todo{" "}
+                <ChevronRight
+                  size={15}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
               </Link>
             )}
           </div>
@@ -99,6 +160,8 @@ export function OverviewView({
             onEdit={onEdit}
           />
         </section>
+
+        <SpendingChart data={report.spending} total={report.expense} />
       </div>
     </>
   );

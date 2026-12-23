@@ -1,24 +1,29 @@
 import { Pencil, Target } from "lucide-react";
 import type { Ledger, Resource } from "../domain";
 import { money } from "../format";
+import { getFinanceIcon, type FinanceIconId } from "../icons";
 
 function BudgetCard({
   title,
   spent,
   limit,
+  icon,
   onEdit,
 }: {
   title: string;
   spent: number;
   limit: number;
+  icon?: FinanceIconId | null;
   onEdit?: () => void;
 }) {
+  const Icon = getFinanceIcon(icon)?.component ?? Target;
   const remaining = limit - spent;
   const isOver = remaining < 0;
-  const percent = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+  const percent =
+    limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-[0_2px_12px_rgba(17,24,39,0.04)] transition-shadow hover:shadow-[0_6px_20px_rgba(17,24,39,0.07)]">
+    <article className="flex flex-col justify-between rounded-[20px] border border-border bg-card p-5 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40">
       <div className="flex items-start justify-between gap-3">
         <span className="text-sm font-medium text-muted-foreground">
           {title}
@@ -30,7 +35,7 @@ function BudgetCard({
               type="button"
               aria-label={`Editar ${title}`}
               onClick={onEdit}
-              className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-ink active:scale-95"
             >
               <Pencil size={15} />
             </button>
@@ -40,15 +45,15 @@ function BudgetCard({
             className={`inline-flex size-9 shrink-0 items-center justify-center rounded-xl ${
               isOver
                 ? "bg-destructive/10 text-destructive"
-                : "bg-accent text-primary"
+                : "bg-accent text-ink"
             }`}
           >
-            <Target size={18} strokeWidth={1.9} />
+            <Icon size={18} strokeWidth={1.9} />
           </span>
         </div>
       </div>
 
-      <p className="mt-4 text-[1.75rem] leading-tight font-bold tracking-[-0.03em] text-foreground tabular-nums">
+      <p className="mt-4 text-[1.65rem] leading-tight font-bold tracking-[-0.03em] text-foreground tabular-nums">
         {money(spent)}
       </p>
 
@@ -110,10 +115,10 @@ export function BudgetsView({
 }) {
   if (!budgets.length) {
     return (
-      <section className="rounded-2xl border border-border bg-card p-8 text-center shadow-[0_2px_12px_rgba(17,24,39,0.04)]">
+      <section className="rounded-[20px] border border-border bg-card p-8 text-center">
         <span
           aria-hidden="true"
-          className="mx-auto mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-accent text-primary"
+          className="mx-auto mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-accent text-ink"
         >
           <Target size={20} strokeWidth={1.9} />
         </span>
@@ -136,7 +141,7 @@ export function BudgetsView({
   return (
     <section
       aria-label="Presupuestos"
-      className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       {budgets.length > 1 && (
         <BudgetCard
@@ -152,6 +157,7 @@ export function BudgetsView({
           title={budget.category}
           spent={spending[budget.category] ?? 0}
           limit={budget.amount}
+          icon={budget.icon}
           onEdit={
             !preview && onEdit
               ? () => onEdit("budgets", budget.id)

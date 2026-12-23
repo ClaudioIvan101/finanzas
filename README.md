@@ -1,6 +1,6 @@
 # MiSaaS — Finanzas personales
 
-Aplicación SaaS de finanzas personales construida con Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Neon PostgreSQL, Drizzle ORM, Neon Auth, Better Auth UI y Zod, preparada para desplegarse en Railway.
+Aplicación SaaS de finanzas personales construida con Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Neon PostgreSQL, Drizzle ORM, Neon Auth, Better Auth UI y Zod, lista para desplegarse como monolito full-stack (frontend + backend) en Vercel.
 
 ## Stack principal
 
@@ -9,7 +9,7 @@ Aplicación SaaS de finanzas personales construida con Next.js (App Router), Typ
 - **Base de datos:** Neon PostgreSQL (`@neondatabase/serverless`), Drizzle ORM, Drizzle Kit
 - **Integraciones previstas (SDKs instalados, pendientes de implementar):** Cloudflare R2 (`@aws-sdk/client-s3`), Mercado Pago, Resend
 - **Testing:** Vitest (unit/integración), Playwright (E2E)
-- **Infraestructura:** Railway, GitHub Actions CI
+- **Infraestructura:** Vercel (monolito full-stack en un solo repositorio), GitHub Actions CI
 
 > **Nota:** Sentry y PostHog quedan fuera en esta etapa inicial.
 
@@ -44,6 +44,7 @@ Aplicación SaaS de finanzas personales construida con Next.js (App Router), Typ
 | --- | --- |
 | `npm run dev` | Inicia el servidor de desarrollo |
 | `npm run build` | Build de producción |
+| `npm run vercel-build` | Aplica migraciones pendientes (si hay URL de BD) y ejecuta `next build` |
 | `npm run start` | Inicia el servidor compilado |
 | `npm run typecheck` | Verificación estricta de TypeScript (`tsc --noEmit`) |
 | `npm run lint` | Análisis estático con ESLint |
@@ -55,13 +56,25 @@ Aplicación SaaS de finanzas personales construida con Next.js (App Router), Typ
 | `npm run db:push` | Sincroniza el esquema directamente (solo desarrollo) |
 | `npm run db:studio` | Abre Drizzle Studio |
 
-## Despliegue en Railway
+## Despliegue en Vercel (frontend + backend en un solo repositorio)
 
-1. Conectá este repositorio de GitHub a un proyecto en Railway.
-2. Configurá las variables listadas en `.env.example` (mínimo `DATABASE_URL`, `NEON_AUTH_BASE_URL` y `NEON_AUTH_COOKIE_SECRET`).
-3. El archivo `railway.toml` ya configura el health check en `/api/health` y la política de reinicio.
-4. Ejecutá migraciones de producción de forma controlada (`npm run db:migrate`) usando `DATABASE_URL_UNPOOLED` (o `DATABASE_URL`).
-5. Si en el futuro escalás a múltiples réplicas en Railway con `cacheComponents: true`, configurá un `cacheHandler` / `cacheHandlers` compartido en `next.config.ts`.
+La aplicación es un monolito full-stack en Next.js App Router: frontend (React 19, Tailwind CSS, shadcn/ui) y backend (Route Handlers, Server Actions, Server Components, `src/proxy.ts` y Drizzle ORM con Neon PostgreSQL) se despliegan juntos desde este mismo repositorio.
+
+1. Subí los cambios a GitHub e importá el repositorio en [Vercel](https://vercel.com/new).
+2. Vercel detecta `vercel.json` automáticamente:
+   - **Framework:** `nextjs`
+   - **Región:** `pdx1` (AWS `us-west-2`, misma región que Neon PostgreSQL y Neon Auth)
+   - **Build Command:** `npm run vercel-build` (ejecuta `drizzle-kit migrate` de forma idempotente si `DATABASE_URL_UNPOOLED` o `DATABASE_URL` está definida y luego `next build`)
+3. Configurá las variables de entorno en **Project Settings → Environment Variables** (mínimo requeridas):
+   - `NEXT_PUBLIC_APP_URL` → tu dominio final en Vercel (ej. `https://tu-app.vercel.app`)
+   - `DATABASE_URL` → cadena pooler de Neon PostgreSQL
+   - `DATABASE_URL_UNPOOLED` → cadena directa (sin pooler) de Neon PostgreSQL para migraciones
+   - `NEON_AUTH_BASE_URL` → URL de tu instancia de Neon Auth
+   - `NEON_AUTH_COOKIE_SECRET` → secreto aleatorio de al menos 32 caracteres (`openssl rand -base64 32`)
+4. En **Neon Auth**, agregá tu dominio de Vercel (`https://tu-app.vercel.app`) a la lista de **Trusted Origins** (y cualquier dominio personalizado si lo usás).
+5. Si tenés habilitado inicio de sesión con **Google OAuth**, agregá el redirect URI de producción en Google Cloud Console (`https://<tu-instancia-neon-auth>/callback/google` o el dominio configurado en Neon Auth) y verificá que el origen de la app esté autorizado.
+6. Verificá el deploy abriendo `/api/health` (debe responder `{ "status": "ok", ... }` con HTTP 200).
+7. Los archivos `src/app/error.tsx` y `src/app/not-found.tsx` gestionan errores de ejecución y rutas inexistentes en producción.
 
 ## Seguridad para datos financieros
 

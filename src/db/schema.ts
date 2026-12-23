@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { Category, Entry } from "../modules/finance/domain";
+import type { FinanceIconId } from "../modules/finance/icons";
 
 const money = (name: string) => bigint(name, { mode: "number" }).notNull();
 function fields() {
@@ -24,7 +25,7 @@ function fields() {
 
 export const accounts = pgTable(
   "accounts",
-  { ...fields(), name: text("name").notNull() },
+  { ...fields(), name: text("name").notNull(), icon: text("icon").$type<FinanceIconId>() },
   (t) => [
     primaryKey({ columns: [t.userId, t.id] }),
     unique().on(t.userId, t.name),
@@ -42,6 +43,7 @@ export const entries = pgTable(
     account: uuid("account").notNull(),
     destination: uuid("destination"),
     date: date("date").notNull(),
+    icon: text("icon").$type<FinanceIconId>(),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.id] }),
@@ -69,6 +71,7 @@ export const budgets = pgTable(
     ...fields(),
     month: text("month").notNull(),
     category: text("category").$type<Category>().notNull(),
+    icon: text("icon").$type<FinanceIconId>(),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.id] }),

@@ -106,7 +106,8 @@ export function clearAuthFormFieldServerError(
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- AnyFormApi has untyped field names
   form.setFieldMeta(fieldName as never, (current = fieldMeta) => {
-    const { onServer: _onServer, ...errorSourceMap } = current.errorSourceMap
+    const errorSourceMap = { ...current.errorSourceMap }
+    delete errorSourceMap.onServer
 
     return {
       ...current,

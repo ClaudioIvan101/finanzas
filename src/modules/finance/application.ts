@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { categories, type Ledger } from "./domain";
+import { financeIconIds } from "./icons";
 
 const cents = z
   .string()
@@ -17,13 +18,23 @@ const base = {
 };
 const name = z.string().trim().min(1).max(70);
 const category = z.enum(categories);
+const icon = z.preprocess(
+  (value) => (value === "" ? null : value),
+  z.enum(financeIconIds).nullable().optional(),
+);
 const command = z.union([
   z.object({
     action: z.literal("delete"),
     resource: z.enum(["entries", "accounts", "budgets", "goals"]),
     id: z.uuid(),
   }),
-  z.object({ ...base, resource: z.literal("accounts"), name, amount: cents }),
+  z.object({
+    ...base,
+    resource: z.literal("accounts"),
+    name,
+    amount: cents,
+    icon,
+  }),
   z.object({
     ...base,
     resource: z.literal("goals"),
@@ -35,6 +46,7 @@ const command = z.union([
     resource: z.literal("budgets"),
     category,
     month: z.string().regex(/^[1-9]\d{3}-(0[1-9]|1[0-2])$/),
+    icon,
   }),
   z
     .object({
@@ -46,6 +58,7 @@ const command = z.union([
       date: z.iso.date().refine((d) => d >= "1000-01-01"),
       category: category.nullable(),
       kind: z.enum(["income", "expense", "transfer"]),
+      icon,
     })
     .refine((e) =>
       e.kind === "transfer"

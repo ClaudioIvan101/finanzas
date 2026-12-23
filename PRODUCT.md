@@ -22,7 +22,7 @@ Quick reviews on mobile and deeper bookkeeping on desktop. Spanish interface, es
 Manage accounts, transactions, monthly category budgets and manual savings goals. Public examples are read-only. Private data requires authentication. No automatic bank sync or projections.
 
 ## Brand Commitments
-Keep the MiSaaS mark and use the supplied indigo identity. Avoid box-heavy dashboards.
+Keep the MiSaaS mark in its native emerald green (`#078568`). Calm, minimalist surfaces with clear hierarchy.
 
 ## Evidence on Hand
 User interview, supplied Finanzas v2 design system and navigation reference. The latter applies only to header composition.
