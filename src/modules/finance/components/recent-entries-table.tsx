@@ -57,8 +57,8 @@ export function RecentEntriesTable({
   return (
     <>
       <section className="overflow-hidden rounded-[22px] border border-border bg-card">
-        <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-6">
-          <div>
+        <div className="flex items-start justify-between gap-4 px-4 py-4 sm:px-6">
+          <div className="min-w-0">
             <h2 className="text-base font-bold tracking-[-0.02em] text-foreground">
               Últimos movimientos
             </h2>
@@ -98,14 +98,18 @@ export function RecentEntriesTable({
             No hay movimientos para este mes.
           </p>
         ) : (
-          <Table>
+          <Table className="table-fixed sm:table-auto">
             <TableHeader className="bg-secondary/45">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-5 sm:pl-6">Movimiento</TableHead>
+                <TableHead className="w-[62%] pl-4 pr-2 sm:w-auto sm:px-4 sm:pl-6">
+                  Movimiento
+                </TableHead>
                 <TableHead className="hidden sm:table-cell">Categoría</TableHead>
                 <TableHead className="hidden md:table-cell">Cuenta</TableHead>
-                <TableHead className="text-right">Importe</TableHead>
-                <TableHead className="w-12 pr-4 sm:pr-6">
+                <TableHead className="w-[38%] pl-2 pr-4 text-right sm:w-auto sm:px-4">
+                  Importe
+                </TableHead>
+                <TableHead className="hidden w-12 pr-6 sm:table-cell">
                   <span className="sr-only">Detalles</span>
                 </TableHead>
               </TableRow>
@@ -141,24 +145,24 @@ export function RecentEntriesTable({
                     className="group/row cursor-pointer"
                     onClick={() => setSelectedEntry(entry)}
                   >
-                    <TableCell className="pl-5 sm:pl-6">
-                      <div className="flex items-center gap-3">
+                    <TableCell className="whitespace-normal pl-4 pr-2 sm:whitespace-nowrap sm:px-4 sm:pl-6">
+                      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                         <span
                           aria-hidden="true"
                           title={custom?.label ?? entryTypes[entry.kind]}
-                          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ${
+                          className={`inline-flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-10 ${
                             isIncome
                               ? "bg-[var(--goodbg)] text-[var(--good)]"
                               : "bg-accent text-ink"
                           }`}
                         >
-                          <Icon size={18} strokeWidth={1.9} />
+                          <Icon size={17} strokeWidth={1.9} />
                         </span>
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold text-foreground">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[13px] font-semibold text-foreground sm:text-sm">
                             {entry.name}
                           </p>
-                          <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                          <p className="mt-0.5 truncate text-[11px] font-medium text-muted-foreground sm:text-xs">
                             {formatShortDate(entry.date)}
                             <span className="sm:hidden">
                               {" "}
@@ -194,9 +198,9 @@ export function RecentEntriesTable({
                       </span>
                     </TableCell>
 
-                    <TableCell className="text-right">
+                    <TableCell className="pl-2 pr-4 text-right sm:px-4">
                       <span
-                        className={`font-bold tabular-nums ${
+                        className={`text-[13px] font-bold tabular-nums sm:text-sm ${
                           isIncome ? "text-[var(--good)]" : "text-foreground"
                         }`}
                       >
@@ -206,7 +210,7 @@ export function RecentEntriesTable({
                     </TableCell>
 
                     <TableCell
-                      className="pr-4 text-right sm:pr-6"
+                      className="hidden pr-6 text-right sm:table-cell"
                       onClick={(event) => event.stopPropagation()}
                     >
                       <button

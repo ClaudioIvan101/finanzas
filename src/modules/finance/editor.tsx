@@ -580,7 +580,7 @@ export function Editor({
         </fieldset>
 
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-5 py-3.5">
-          {row ? (
+          {row && (
             <button
               type="button"
               disabled={pending}
@@ -593,15 +593,6 @@ export function Editor({
               {!removing && <Trash2 size={15} aria-hidden="true" />}
               {removing ? "Cancelar" : "Eliminar"}
             </button>
-          ) : (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={close}
-              className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-[0.98] disabled:opacity-50"
-            >
-              Cancelar
-            </button>
           )}
 
           <button
@@ -609,6 +600,7 @@ export function Editor({
             disabled={pending}
             className={
               "inline-flex h-10 min-w-[120px] items-center justify-center rounded-xl px-5 text-sm font-semibold text-white transition-all active:scale-[0.98] disabled:opacity-60 " +
+              (row ? "" : "w-full ") +
               (removing
                 ? "bg-destructive hover:opacity-90"
                 : "bg-primary hover:bg-[var(--primary-hover)]")

@@ -1,0 +1,224 @@
+@keyframes pricing-call-to-action-sheen {
+  from { transform: translateX(-130%) skew(-20deg); }
+  to { transform: translateX(260%) skew(-20deg); }
+}
+
+@scope (.pricing-call-to-action-root) {
+  :scope {
+    display: block;
+    background: var(--background);
+    color: #fff;
+    font-family: var(--font-manrope), Manrope, ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    padding: 60px 24px;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * { box-sizing: border-box; }
+  :where(ol, ul) { list-style: revert; margin: revert; padding: revert; }
+  h2, p { margin: 0; }
+  a { color: inherit; }
+
+  .pricing-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 1080px;
+    min-height: 416px;
+    margin: auto;
+    padding: 56px 28px;
+    border: 1px solid rgba(168, 235, 216, 0.22);
+    border-radius: 20px;
+    overflow: clip;
+    background: linear-gradient(155deg, #054a3a 0%, #078568 62%, #066f57 100%);
+    box-shadow: 0 18px 40px -18px rgba(3, 26, 20, 0.45);
+  }
+
+  .pricing-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 780px;
+  }
+
+  .pricing-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  h2 {
+    max-width: 680px;
+    text-align: center;
+    font-family: var(--font-manrope), Manrope, ui-sans-serif, system-ui, sans-serif;
+    font-size: clamp(30px, 4.2vw, 40px);
+    font-weight: 600;
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    color: #fff;
+  }
+
+  .description {
+    max-width: 620px;
+    text-align: center;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: #e6f4f0;
+  }
+
+  .pricing-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    min-height: 44px;
+    border: 1px solid;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s, color 0.25s, box-shadow 0.25s;
+  }
+
+  .button-demo {
+    color: #054a3a;
+    background: #ffffff;
+    border-color: #d6efe8;
+    box-shadow: 0 2px 6px rgba(3, 26, 20, 0.14);
+  }
+  .button-demo:hover { background: #eaf5f2; }
+  .button-demo:active { background: #d6efe8; }
+
+  .button:focus-visible { outline: 2px solid #a8ebd8; outline-offset: 4px; }
+
+  .button-start {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.45);
+    background: linear-gradient(rgba(255, 255, 255, 0.14), transparent 60%), rgba(5, 74, 58, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 14px rgba(3, 26, 20, 0.28);
+    overflow: hidden;
+  }
+  .button-start:hover {
+    border-color: rgba(255, 255, 255, 0.72);
+    background-color: rgba(255, 255, 255, 0.18);
+  }
+  .button-start:active { background-color: rgba(255, 255, 255, 0.12); }
+
+  .glass { display: inline-flex; position: relative; }
+  .glass-halo {
+    position: absolute;
+    inset: -18px -28px;
+    border-radius: 999px;
+    background: radial-gradient(closest-side, rgba(168, 235, 216, 0.45), rgba(60, 201, 165, 0.2) 60%, transparent);
+    filter: blur(12px);
+    opacity: 0.65;
+    pointer-events: none;
+    transition: opacity 0.35s ease-out;
+  }
+  .glass:is(:hover, :focus-within) .glass-halo { opacity: 1; }
+
+  .button-start::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35) 50%, transparent);
+    transform: translateX(-130%) skew(-20deg);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glass:hover .button-start::after {
+      animation: pricing-call-to-action-sheen 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+    }
+  }
+
+  .fine-print {
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 500;
+    text-align: center;
+    color: #d6efe8;
+  }
+  .fine-print a {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s;
+  }
+  .fine-print a:hover { text-decoration-color: #fff; }
+
+  .chart-rays {
+    position: absolute;
+    inset: 0;
+    opacity: 0.22;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+  .chart-rays span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3.2%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), transparent 55%, rgba(255, 255, 255, 0.15));
+  }
+
+  .chart-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 55% 60% at 76% 85%, rgba(94, 224, 189, 0.28), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 22% 15%, rgba(168, 235, 216, 0.14), transparent 70%);
+  }
+
+  .chart-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 70%;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  @media (max-width: 639px) {
+    :scope { padding: 36px 16px; }
+    .pricing-card { min-height: 0; padding: 38px 20px; }
+    .desktop-break { display: none; }
+    .description { font-size: 15px; }
+    .buttons { width: 100%; flex-direction: column; }
+    .button, .glass { width: 100%; }
+  }
+}

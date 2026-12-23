@@ -21,7 +21,7 @@ export function ThemePicker() {
       aria-pressed={isDark}
       disabled={!hydrated}
       onClick={() => setTheme(next)}
-      className="relative inline-flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground/75 outline-none transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:border-primary/40 hover:bg-accent hover:text-ink active:scale-95 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring/35"
+      className="relative inline-flex size-10 min-h-10 min-w-10 shrink-0 aspect-square items-center justify-center rounded-full border border-border bg-card p-0 text-foreground/75 outline-none transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:border-primary/40 hover:bg-accent hover:text-ink active:scale-95 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring/35"
     >
       {isDark ? (
         <SunMedium aria-hidden size={18} strokeWidth={2} />

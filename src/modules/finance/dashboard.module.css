@@ -97,6 +97,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 @media (max-width: 360px) {
   .header .login {
@@ -653,16 +654,24 @@
   }
   .header nav {
     scrollbar-width: none;
-    justify-self: start;
-    margin: auto;
+    justify-self: stretch;
+    width: 100%;
     max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .header nav::-webkit-scrollbar {
+    display: none;
   }
   .header nav button,
   .header nav a {
-    font-size: 0.76rem;
-    padding: 0 8px;
+    flex: 0 0 auto;
+    min-height: 34px;
+    font-size: 0.78rem;
+    padding: 0 11px;
     white-space: nowrap;
+    scroll-snap-align: center;
   }
   .balanceValue {
     font-size: 1.95rem;

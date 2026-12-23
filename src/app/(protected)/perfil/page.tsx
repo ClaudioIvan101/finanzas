@@ -1,0 +1,52 @@
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { Spinner } from "@/components/ui/spinner";
+import { requireUser, UnauthorizedError } from "@/lib/auth";
+import { ProfileView } from "@/modules/auth";
+import { loadPrivateFinanceData } from "@/modules/finance/server";
+
+export const metadata = {
+  title: "Mi perfil — MiSaaS",
+  description: "Gestioná tu cuenta, preferencias y sesión en MiSaaS.",
+};
+
+async function PrivateProfile() {
+  await connection();
+  const user = await requireUser().catch((error) => {
+    if (error instanceof UnauthorizedError) redirect("/auth/sign-in");
+    throw error;
+  });
+  const { ledger } = await loadPrivateFinanceData();
+
+  return (
+    <ProfileView
+      user={{
+        id: user.id,
+        name: user.name ?? "",
+        email: user.email,
+        image: user.image ?? null,
+        emailVerified: Boolean(user.emailVerified),
+        createdAt: user.createdAt
+          ? new Date(user.createdAt).toISOString()
+          : null,
+      }}
+      stats={{
+        accounts: ledger.accounts.length,
+        entries: ledger.entries.length,
+        budgets: ledger.budgets.length,
+        goals: ledger.goals.length,
+      }}
+    />
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense
+      fallback={<Spinner className="mx-auto mt-20 size-6 text-primary" />}
+    >
+      <PrivateProfile />
+    </Suspense>
+  );
+}

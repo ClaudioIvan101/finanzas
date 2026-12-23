@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, User } from "lucide-react";
 import { UserButton } from "@/components/auth/user/user-button";
 import { ThemePicker } from "@/components/theme-picker";
 import {
@@ -25,10 +25,22 @@ export function FinanceHeader({
   onSelectSection?: (section: Section) => void;
 }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const currentHref =
     pendingHref && pendingHref !== pathname ? pendingHref : pathname;
   const keys = Object.keys(sections) as Section[];
+
+  useEffect(() => {
+    const activeEl = navRef.current?.querySelector<HTMLElement>(
+      '[data-active="true"], [aria-pressed="true"]',
+    );
+    activeEl?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [currentHref, activeSection]);
 
   return (
     <header className={styles.header}>
@@ -43,7 +55,7 @@ export function FinanceHeader({
         MiSaaS
       </Link>
 
-      <nav aria-label="Finanzas">
+      <nav ref={navRef} aria-label="Finanzas">
         {keys.map((key) => {
           const href = sectionRoutes[key];
           const isActive = preview
@@ -92,7 +104,18 @@ export function FinanceHeader({
             Ingresar <ArrowUpRight size={17} />
           </Link>
         ) : (
-          <UserButton align="end" hideSettings />
+          <UserButton
+            align="end"
+            hideSettings
+            links={[
+              {
+                label: "Ver perfil",
+                href: "/perfil",
+                icon: <User className="size-4 text-muted-foreground" />,
+                visibility: "authenticated",
+              },
+            ]}
+          />
         )}
       </div>
     </header>

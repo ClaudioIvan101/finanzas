@@ -1,0 +1,158 @@
+@keyframes revenueos-closing-call-to-sweep {
+  0% { opacity: 0; transform: translateY(-140px); }
+  20%, 70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(340px); }
+}
+
+@scope (.revenueos-closing-call-to-root) {
+  :scope {
+    display: block;
+    background: var(--background);
+    color: #ffffff;
+    font-family: var(--font-manrope), Manrope, ui-sans-serif, system-ui, sans-serif;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * { box-sizing: border-box; }
+  :where(ol, ul) { list-style: revert; margin: revert; padding: revert; }
+  h2, p { margin: 0; }
+
+  .cta-band {
+    position: relative;
+    isolation: isolate;
+    padding: 72px 0 96px;
+    background: linear-gradient(180deg, var(--background) 0%, #054a3a 28%, #031a14 100%);
+  }
+
+  .glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 45%, rgba(7, 133, 104, 0.42), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 50% 25%, rgba(94, 224, 189, 0.16), transparent 65%);
+  }
+
+  .container { width: min(calc(100% - 48px), 1080px); margin: auto; }
+  .cta-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 430px;
+    padding: 56px 28px;
+    border: 1px solid rgba(168, 235, 216, 0.24);
+    border-radius: 22px;
+    background: linear-gradient(160deg, #031a14 0%, #054a3a 52%, #078568 100%);
+    box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .ring-art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-svg { width: 760px; height: 760px; max-width: none; opacity: 0.9; }
+  .ring-sweep {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 110px;
+    background: linear-gradient(180deg, transparent, rgba(168, 235, 216, 0.16), transparent);
+    animation: revenueos-closing-call-to-sweep 7.5s ease-in-out infinite;
+  }
+
+  .cta-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .brand-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid rgba(168, 235, 216, 0.6);
+    box-shadow: 0 20px 36px -12px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(94, 224, 189, 0.12);
+  }
+  .brand-tile img { width: 42px; height: 42px; object-fit: contain; }
+
+  .cta-copy { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  h2 {
+    font-family: var(--font-manrope), Manrope, ui-sans-serif, system-ui, sans-serif;
+    font-size: clamp(30px, 4.4vw, 42px);
+    font-weight: 600;
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    max-width: 620px;
+  }
+  p {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    max-width: 520px;
+    color: #d6efe8;
+  }
+
+  .cta-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    padding: 0 22px;
+    border: 1px solid;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 24px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .primary {
+    background: #ffffff;
+    border-color: #d6efe8;
+    color: #054a3a;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  }
+  .primary:hover { background: #eaf5f2; }
+  .secondary {
+    background: rgba(5, 74, 58, 0.45);
+    border-color: rgba(168, 235, 216, 0.45);
+    color: #ffffff;
+  }
+  .secondary:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.72); }
+  .button:focus-visible { outline: 2px solid #a8ebd8; outline-offset: 3px; }
+
+  @media (max-width: 639px) {
+    .cta-band { padding: 48px 0 64px; }
+    .container { width: calc(100% - 32px); }
+    .cta-card { min-height: 0; padding: 40px 20px; }
+    .cta-actions { width: 100%; flex-direction: column; align-items: stretch; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring-sweep { animation: none; opacity: 0; }
+  }
+}

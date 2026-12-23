@@ -1,0 +1,25 @@
+html.dark .revenueos-for-subscription-root .gradient {
+  background: linear-gradient(110deg, #5ee0bd 0%, #3cc9a5 55%, #a8ebd8 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+html.dark .trusted-by-app-publishers-root h2 span {
+  background: linear-gradient(75deg, #3cc9a5 0%, #5ee0bd 60%, #a8ebd8 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+html.dark .built-for-every-team-root .eyebrow {
+  background: linear-gradient(110deg, #3cc9a5, #5ee0bd, #a8ebd8);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+html.dark .the-sdk-and-backend-that-root .eyebrow,
+html.dark .the-sdk-and-backend-that-root .stat strong {
+  background: linear-gradient(100deg, #3cc9a5, #5ee0bd, #a8ebd8);
+  background-clip: text;
+  -webkit-background-clip: text;
+}

@@ -171,26 +171,18 @@ export function EntryDetailModal({
         </dl>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3.5">
-        <button
-          type="button"
-          onClick={onClose}
-          className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary active:scale-[0.98]"
-        >
-          Cerrar
-        </button>
-
-        {!preview && onEdit && (
+      {!preview && onEdit && (
+        <div className="flex items-center justify-end border-t border-border px-5 py-3.5">
           <button
             type="button"
             onClick={onEdit}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-all hover:bg-[var(--primary-hover)] active:scale-[0.98]"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-all hover:bg-[var(--primary-hover)] active:scale-[0.98]"
           >
             <Pencil size={15} aria-hidden="true" />
-            Editar
+            Editar movimiento
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </dialog>
   );
 }
