@@ -3,7 +3,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { FinanceScreen } from "@/modules/finance";
 import { loadPrivateFinanceData } from "@/modules/finance/server";
 
-export const metadata = { title: "Movimientos — MiSaaS" };
+export const metadata = { title: "Movimientos — Finanstly" };
 
 async function EntriesContent() {
   const { ledger, today } = await loadPrivateFinanceData();

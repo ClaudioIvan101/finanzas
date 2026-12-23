@@ -49,10 +49,10 @@ export function FinanceHeader({
           width={34}
           height={34}
           src="/logo.png"
-          alt="Logo de MiSaaS"
+          alt="Logo de Finanstly"
           className="size-[34px] object-contain"
         />
-        MiSaaS
+        Finanstly
       </Link>
 
       <nav ref={navRef} aria-label="Finanzas">

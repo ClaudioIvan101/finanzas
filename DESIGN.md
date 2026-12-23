@@ -1,7 +1,7 @@
-# MiSaaS design system
+# Finanstly design system
 
 ## Direction
-A calm, crisp monthly financial statement built around the real MiSaaS emerald mark (`#078568`). Equal left and right content edges (`max-width: 1140px`), central floating navigation pill between brand and account control, one compact focal balance statement on the overview paired with a quiet daily history sparkline, and balanced cards below. Accounts, budgets, and goals share one consistent 3-column card grid.
+A calm, crisp monthly financial statement built around the real Finanstly emerald mark (`#078568`). Equal left and right content edges (`max-width: 1140px`), central floating navigation pill between brand and account control, one compact focal balance statement on the overview paired with a quiet daily history sparkline, and balanced cards below. Accounts, budgets, and goals share one consistent 3-column card grid.
 
 ## Color
 Brand primary `#078568` (white text contrast ≥4.5:1), hover `#066f57`, deep forest `#054a3a`, soft tint `#eaf5f2`. Light canvas `#f6f8f7`, card `#ffffff`, foreground `#0f1f1b`, muted `#52635f`, border `#e2e8e6`. Dark canvas `#0b1210`, card `#111b18`, ink `#3cc9a5`, foreground `#ecf4f1`, border `#1f2f2a`. Use brand green with explicit `+` sign for income, neutral ink for ordinary expenses, and `#c93636` / `#f08080` for over-budget or destructive states. Never use violet/indigo or communicate status by color alone.

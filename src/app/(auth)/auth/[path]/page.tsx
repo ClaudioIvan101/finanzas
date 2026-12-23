@@ -6,8 +6,8 @@ import { Auth } from "@/components/auth/auth";
 const validAuthPaths = new Set<string>(Object.values(viewPaths.auth));
 
 export const metadata: Metadata = {
-  title: "Autenticación — MiSaaS",
-  description: "Iniciá sesión, creá tu cuenta o recuperá el acceso a MiSaaS.",
+  title: "Autenticación — Finanstly",
+  description: "Iniciá sesión, creá tu cuenta o recuperá el acceso a Finanstly.",
 };
 
 export function generateStaticParams() {

@@ -12,14 +12,14 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         >
           <Image
             src="/logo.png"
-            alt="Logo de MiSaaS"
+            alt="Logo de Finanstly"
             width={34}
             height={34}
             priority
             className="size-[34px] object-contain"
           />
           <span className="text-lg font-semibold tracking-tight text-foreground">
-            MiSaaS
+            Finanstly
           </span>
         </Link>
 
@@ -34,7 +34,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </div>
 
         <div className="flex items-center justify-between border-t border-border pt-5 text-xs text-muted-foreground">
-          <span>MiSaaS</span>
+          <span>Finanstly</span>
           <span>Acceso privado</span>
         </div>
       </aside>
@@ -47,14 +47,14 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           >
             <Image
               src="/logo.png"
-              alt="Logo de MiSaaS"
+              alt="Logo de Finanstly"
               width={32}
               height={32}
               priority
               className="size-8 object-contain"
             />
             <span className="text-lg font-semibold tracking-tight text-foreground">
-              MiSaaS
+              Finanstly
             </span>
           </Link>
         </div>

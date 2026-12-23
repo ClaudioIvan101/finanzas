@@ -167,7 +167,7 @@ export default function App() {
         id="scale"
         onPointerMove={handleMove}
         onPointerLeave={() => setActive(false)}
-        aria-label="Precisión y privacidad de MiSaaS"
+        aria-label="Precisión y privacidad de Finanstly"
       >
         <div className="band" ref={bandRef}>
           <div className="backdrop" aria-hidden="true" />

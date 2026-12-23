@@ -60,7 +60,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pillars" role="list" aria-label="Pilares de MiSaaS">
+          <div className="pillars" role="list" aria-label="Pilares de Finanstly">
             {pillars.map((item) => {
               const Icon = item.icon;
               return (

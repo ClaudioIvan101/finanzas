@@ -63,7 +63,7 @@ export default function App() {
             <div className="intro">
               <p>
                 Ya sea anotando un café al paso o revisando el cierre del mes en
-                casa, MiSaaS mantiene tus números claros y sincronizados.
+                casa, Finanstly mantiene tus números claros y sincronizados.
               </p>
             </div>
           </div>

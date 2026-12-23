@@ -315,7 +315,7 @@ const cards = [
   },
   {
     title: "Transferencias internas que no distorsionan tu mes",
-    desc: "Pagá la tarjeta o pasá saldo a tu billetera remunerada sabiendo que MiSaaS descuenta el origen y suma el destino sin inflar tus gastos ni ingresos.",
+    desc: "Pagá la tarjeta o pasá saldo a tu billetera remunerada sabiendo que Finanstly descuenta el origen y suma el destino sin inflar tus gastos ni ingresos.",
     href: "/register",
     art: <CardsArt />,
     wide: true,

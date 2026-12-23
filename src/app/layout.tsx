@@ -28,7 +28,7 @@ function resolveMetadataBase(): URL {
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
-  title: "MiSaaS — Finanzas personales",
+  title: "Finanstly — Finanzas personales",
   description: "Gestión simple y segura de finanzas personales.",
 };
 

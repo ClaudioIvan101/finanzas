@@ -1,4 +1,4 @@
-# MiSaaS — Finanzas personales
+# Finanstly — Finanzas personales
 
 Aplicación SaaS de finanzas personales construida con Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Neon PostgreSQL, Drizzle ORM, Neon Auth, Better Auth UI y Zod, lista para desplegarse como monolito full-stack (frontend + backend) en Vercel.
 

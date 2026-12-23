@@ -84,7 +84,7 @@ export default function App() {
         <header>
           <div className="heading">
             <p className="eyebrow">Casos de uso reales</p>
-            <h2 id="stories-heading">Cómo se usa MiSaaS en el día a día</h2>
+            <h2 id="stories-heading">Cómo se usa Finanstly en el día a día</h2>
           </div>
           <a className="explore" href="/register">
             Crear cuenta gratis <ArrowRight size={15} strokeWidth={2} />

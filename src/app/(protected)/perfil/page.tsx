@@ -7,8 +7,8 @@ import { ProfileView } from "@/modules/auth";
 import { loadPrivateFinanceData } from "@/modules/finance/server";
 
 export const metadata = {
-  title: "Mi perfil — MiSaaS",
-  description: "Gestioná tu cuenta, preferencias y sesión en MiSaaS.",
+  title: "Mi perfil — Finanstly",
+  description: "Gestioná tu cuenta, preferencias y sesión en Finanstly.",
 };
 
 async function PrivateProfile() {

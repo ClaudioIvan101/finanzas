@@ -56,16 +56,16 @@ function FooterLink({ link }) {
 
 export default function App() {
   return (
-    <footer className="footer-root" aria-label="Pie de página de MiSaaS">
+    <footer className="footer-root" aria-label="Pie de página de Finanstly">
       <div className="footer-stage">
         <div className="footer-inner">
           <div className="footer-top">
             <div className="brand-block">
-              <a className="brand" href="#inicio" aria-label="MiSaaS — inicio">
+              <a className="brand" href="#inicio" aria-label="Finanstly — inicio">
                 <span className="brand-logo-wrap">
-                  <Image src="/logo.png" alt="Logo de MiSaaS" width={28} height={28} />
+                  <Image src="/logo.png" alt="Logo de Finanstly" width={28} height={28} />
                 </span>
-                <span className="brand-name">MiSaaS</span>
+                <span className="brand-name">Finanstly</span>
               </a>
               <p className="brand-desc">
                 Finanzas personales en pesos argentinos, simples, claras y privadas.
@@ -89,13 +89,13 @@ export default function App() {
           </div>
 
           <div className="footer-bottom">
-            <p>© 2026 MiSaaS. Hecho para organizar tus finanzas personales en ARS.</p>
+            <p>© 2026 Finanstly. Hecho para organizar tus finanzas personales en ARS.</p>
             <span className="currency-badge">ARS · $</span>
           </div>
         </div>
 
         <div className="wordmark-wrap" aria-hidden="true">
-          <span className="wordmark-text">MiSaaS</span>
+          <span className="wordmark-text">Finanstly</span>
         </div>
       </div>
     </footer>

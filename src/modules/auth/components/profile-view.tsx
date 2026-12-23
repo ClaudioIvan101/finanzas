@@ -218,7 +218,7 @@ export function ProfileView({
               Datos personales
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Actualizá cómo se muestra tu nombre dentro de MiSaaS.
+              Actualizá cómo se muestra tu nombre dentro de Finanstly.
             </p>
 
             <form onSubmit={handleSaveName} className="mt-5 space-y-4">

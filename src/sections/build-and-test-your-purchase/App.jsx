@@ -470,8 +470,8 @@ export default function App() {
 
         <div className="story">
           <div className="brand-badge">
-            <Image src="/logo.png" alt="Logo de MiSaaS" width={36} height={36} />
-            <span>MiSaaS</span>
+            <Image src="/logo.png" alt="Logo de Finanstly" width={36} height={36} />
+            <span>Finanstly</span>
           </div>
           <figure>
             <blockquote>
@@ -482,7 +482,7 @@ export default function App() {
                 AR
               </span>
               <span>
-                Enfoque MiSaaS
+                Enfoque Finanstly
                 <small>Finanzas personales claras en ARS</small>
               </span>
             </figcaption>

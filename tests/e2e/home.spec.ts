@@ -15,5 +15,5 @@ test("health endpoint returns ok without caching", async ({ request }) => {
 test("home page loads with Spanish lang attribute", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page).toHaveTitle(/MiSaaS/i);
+  await expect(page).toHaveTitle(/Finanstly/i);
 });

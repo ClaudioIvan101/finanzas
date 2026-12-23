@@ -6,7 +6,7 @@ import Image from "next/image";
 function BrandTile() {
   return (
     <span className="brand-tile">
-      <Image src="/logo.png" alt="Logo de MiSaaS" width={40} height={40} />
+      <Image src="/logo.png" alt="Logo de Finanstly" width={40} height={40} />
     </span>
   );
 }

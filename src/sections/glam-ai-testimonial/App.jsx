@@ -5,7 +5,7 @@ import Image from "next/image";
 import { BarChart3, PiggyBank, ShieldCheck, Wallet } from "lucide-react";
 
 const quoteText =
-  "Dejé las planillas desordenadas [wallet] y las notas sueltas. Ahora abro MiSaaS, veo mis cuentas, [chart] mis presupuestos y [savings] mis metas — y en 30 segundos [shield] sé exactamente cómo viene el mes.";
+  "Dejé las planillas desordenadas [wallet] y las notas sueltas. Ahora abro Finanstly, veo mis cuentas, [chart] mis presupuestos y [savings] mis metas — y en 30 segundos [shield] sé exactamente cómo viene el mes.";
 
 const iconMap = {
   wallet: { Icon: Wallet, tilt: -2.2, bg: "linear-gradient(160deg, #099978, #054a3a)" },
@@ -137,8 +137,8 @@ export default function App() {
               <span className="role">Buenos Aires · Finanzas en ARS</span>
               <i aria-hidden="true" />
               <span className="brand-chip">
-                <Image src="/logo.png" alt="Logo de MiSaaS" width={18} height={18} />
-                MiSaaS
+                <Image src="/logo.png" alt="Logo de Finanstly" width={18} height={18} />
+                Finanstly
               </span>
             </figcaption>
           </figure>

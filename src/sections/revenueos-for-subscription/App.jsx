@@ -152,16 +152,16 @@ function Header() {
   return (
     <header className="site-header" ref={navRef}>
       <nav aria-label="Navegación principal">
-        <a href="#inicio" className="brand-link" aria-label="MiSaaS Inicio">
+        <a href="#inicio" className="brand-link" aria-label="Finanstly Inicio">
           <Image
             className="logo"
             src="/logo.png"
-            alt="Logo de MiSaaS"
+            alt="Logo de Finanstly"
             width={30}
             height={30}
             priority
           />
-          <span className="brand-name">MiSaaS</span>
+          <span className="brand-name">Finanstly</span>
         </a>
 
         <div className="nav-items">
@@ -763,7 +763,7 @@ function Showcase() {
 
   return (
     <div className="showcase" style={{ "--duration": `${durations[tab]}ms` }}>
-      <div className="tablist" role="tablist" aria-label="Vistas de MiSaaS">
+      <div className="tablist" role="tablist" aria-label="Vistas de Finanstly">
         {tabs.map((name, i) => (
           <button
             type="button"
@@ -813,7 +813,7 @@ function Showcase() {
           <div className={`dashboard dashboard-${tab}`}>
             <div className="dashboard-head">
               <BrandMark size={16} />
-              <span className="muted">MiSaaS /</span>
+              <span className="muted">Finanstly /</span>
               <strong>{titles[tab]}</strong>
               <span className="live">
                 <i aria-hidden="true" />
