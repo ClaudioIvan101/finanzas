@@ -4,7 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, User } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowUpRight,
+  ChartPie,
+  LayoutDashboard,
+  Tag,
+  Target,
+  User,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import { UserButton } from "@/components/auth/user/user-button";
 import { ThemePicker } from "@/components/theme-picker";
 import {
@@ -14,6 +24,15 @@ import {
   type Section,
 } from "../format";
 import styles from "../dashboard.module.css";
+
+const sectionIcons: Record<Section, LucideIcon> = {
+  overview: LayoutDashboard,
+  entries: ArrowLeftRight,
+  accounts: Wallet,
+  budgets: ChartPie,
+  categories: Tag,
+  goals: Target,
+};
 
 export function FinanceHeader({
   preview = false,
@@ -58,11 +77,13 @@ export function FinanceHeader({
       <nav ref={navRef} aria-label="Finanzas">
         {keys.map((key) => {
           const href = sectionRoutes[key];
+          const Icon = sectionIcons[key];
           const isActive = preview
             ? key === activeSection
             : currentHref === href;
           const label = (
             <>
+              <Icon size={16} aria-hidden="true" className="shrink-0" />
               <span className="hidden sm:inline">{sections[key]}</span>
               <span className="sm:hidden">{mobileSectionLabels[key]}</span>
             </>

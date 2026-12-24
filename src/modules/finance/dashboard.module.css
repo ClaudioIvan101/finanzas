@@ -77,6 +77,11 @@
   font-size: 0.85rem;
   white-space: nowrap;
 }
+.header nav button,
+.header nav a {
+  gap: 6px;
+  padding-inline: 10px;
+}
 .header button:hover,
 .header nav a:hover,
 .month button:hover,
@@ -582,15 +587,11 @@
   .balanceValue {
     font-size: 2rem;
   }
-  .header nav button,
-  .header nav a {
-    padding: 0 11px;
-  }
   .header {
     gap: 12px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .header {
     grid-template-columns: 1fr auto;
   }
@@ -601,6 +602,8 @@
     max-width: 100%;
     overflow: auto;
   }
+}
+@media (max-width: 900px) {
   .statement,
   .grid {
     grid-template-columns: minmax(0, 1fr);
