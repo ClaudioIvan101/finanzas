@@ -16,5 +16,6 @@ it.each([true, false])("keeps a labeled, decorative icon per tab (preview: %s)",
   tabs.forEach((tab, index) => {
     expect(tab).toContain(Object.values(sections)[index]);
     expect(tab).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(tab).toContain('stroke-width="1.5"');
   });
 });

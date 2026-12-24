@@ -5,14 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeftRight,
+  ArrowUpDown,
   ArrowUpRight,
-  ChartPie,
-  LayoutDashboard,
-  Tag,
-  Target,
+  CreditCard,
+  Flag,
+  Grid2X2,
+  Layers2,
+  SlidersHorizontal,
   User,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { UserButton } from "@/components/auth/user/user-button";
@@ -26,12 +26,12 @@ import {
 import styles from "../dashboard.module.css";
 
 const sectionIcons: Record<Section, LucideIcon> = {
-  overview: LayoutDashboard,
-  entries: ArrowLeftRight,
-  accounts: Wallet,
-  budgets: ChartPie,
-  categories: Tag,
-  goals: Target,
+  overview: Grid2X2,
+  entries: ArrowUpDown,
+  accounts: CreditCard,
+  budgets: SlidersHorizontal,
+  categories: Layers2,
+  goals: Flag,
 };
 
 export function FinanceHeader({
@@ -83,7 +83,12 @@ export function FinanceHeader({
             : currentHref === href;
           const label = (
             <>
-              <Icon size={16} aria-hidden="true" className="shrink-0" />
+              <Icon
+                size={16}
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className="shrink-0"
+              />
               <span className="hidden sm:inline">{sections[key]}</span>
               <span className="sm:hidden">{mobileSectionLabels[key]}</span>
             </>
