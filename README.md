@@ -13,6 +13,19 @@ Aplicación SaaS de finanzas personales construida con Next.js (App Router), Typ
 
 > **Nota:** Sentry y PostHog quedan fuera en esta etapa inicial.
 
+## Telegram (opcional)
+
+El bot de Telegram funciona con datos reales y comandos en español. El Inbox web sigue siendo una demostración independiente.
+
+1. Configura `TELEGRAM_BOT_USERNAME` (sin `@`) y `TELEGRAM_WEBHOOK_SECRET` tanto en el servidor como en el entorno de registro. Genera un secreto privado de 32 bytes aleatorios en Base64URL. Nunca lo publiques ni lo compartas por chat.
+2. Aplica las migraciones hasta `0005_telegram` con el flujo habitual del proyecto y despliega en HTTPS. El endpoint es `POST /api/telegram`. Usa un bot y un secreto distintos por entorno.
+3. Solo en el entorno privado de registro, define `NEXT_PUBLIC_APP_URL` con el origen HTTPS de producción y `TELEGRAM_BOT_TOKEN` con el token de BotFather. Ejecuta `npm run telegram:webhook` para revisar el destino sin contactar a Telegram. Cuando sea correcto, `npm run telegram:webhook -- --apply` verifica la identidad del bot y **reemplaza** su webhook. Repite el registro si rotas el secreto.
+4. En **Mi perfil → Telegram**, elige **Vincular Telegram**, abre el enlace personal y pulsa **Iniciar** en tu chat privado. Vuelve al perfil y verifica la conexión. El enlace vence en cinco minutos y es de un solo uso. Desvincula desde el perfil para revocar el acceso.
+
+Prueba `/saldo`, `/gastos`, `/cuentas`, `/categorias` o `/ayuda`. Para registrar un movimiento: `/gasto 8.500,50 Comida | Efectivo | Almuerzo` o `/ingreso 50000 Sueldo | Banco`. Usa nombres de tu cuenta. Si solo tienes una cuenta puedes omitirla. Verifica el importe, la categoría y la cuenta antes de pulsar el comando de confirmación de la vista previa. También puedes usar `/cancelar`. Los registros usan la fecha de Argentina.
+
+El bot responde mediante el [webhook de Telegram](https://core.telegram.org/bots/api#making-requests-when-getting-updates), sin token en la aplicación. Telegram no confirma la entrega de la respuesta: si se pierde una confirmación, revisa Movimientos antes de reenviar. No se guarda el historial completo del chat; una propuesta permanece pendiente hasta su reemplazo, cancelación, confirmación o desvinculación y deja de ser válida después de cinco minutos.
+
 ## Requisitos
 
 - Node.js `>=20.19.0` (recomendado Node `22`, definido en `.nvmrc`)

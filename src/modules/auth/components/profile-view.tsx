@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { useIsHydrated } from "@/components/auth/use-is-hydrated";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/modules/auth/client";
+import { TelegramSettings, type TelegramStatus } from "@/modules/telegram/settings";
 
 export interface ProfileStats {
   accounts: number;
@@ -58,9 +59,11 @@ function formatMemberSince(iso: string | null | undefined) {
 export function ProfileView({
   user,
   stats,
+  telegram,
 }: {
   user: ProfileUser;
   stats: ProfileStats;
+  telegram: TelegramStatus;
 }) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -337,6 +340,8 @@ export function ProfileView({
               </button>
             </div>
           </section>
+
+          <TelegramSettings initial={telegram} />
 
           <section className="rounded-[22px] border border-border bg-card p-6">
             <h2 className="text-base font-bold tracking-[-0.02em] text-foreground">
