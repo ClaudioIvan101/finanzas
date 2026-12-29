@@ -14,6 +14,7 @@ import {
   Grid2X2,
   Layers2,
   Menu,
+  MessagesSquare,
   SlidersHorizontal,
   User,
   X,
@@ -24,14 +25,18 @@ import { ThemePicker } from "@/components/theme-picker";
 import { sectionRoutes, sections, type Section } from "../format";
 import styles from "../dashboard.module.css";
 
-const sectionIcons: Record<Section, LucideIcon> = {
+type NavItem = Section | "inbox";
+
+const sectionIcons: Record<NavItem, LucideIcon> = {
   overview: Grid2X2,
   entries: ArrowUpDown,
   accounts: CreditCard,
+  inbox: MessagesSquare,
   budgets: SlidersHorizontal,
   categories: Layers2,
   goals: Flag,
 };
+const navOrder = Object.keys(sectionIcons) as NavItem[];
 
 export function FinanceHeader({
   preview = false,
@@ -48,7 +53,6 @@ export function FinanceHeader({
   const [collapsed, setCollapsed] = useState(false);
   const toggleLabel = collapsed ? "Expandir barra lateral" : "Contraer barra lateral";
   const SidebarIcon = collapsed ? ChevronRight : ChevronLeft;
-  const keys = Object.keys(sections) as Section[];
 
   function closeMenu() {
     if (open) {
@@ -111,8 +115,10 @@ export function FinanceHeader({
 
       <div id="finance-menu" className={styles.menu}>
         <nav aria-label="Finanzas">
-          {keys.map((key) => {
-            const href = sectionRoutes[key];
+          {navOrder.map((key) => {
+            if (preview && key === "inbox") return null;
+            const href = key === "inbox" ? "/inbox" : sectionRoutes[key];
+            const name = key === "inbox" ? "Inbox" : sections[key];
             const Icon = sectionIcons[key];
             const isActive = preview ? key === activeSection : pathname === href;
             const label = (
@@ -123,15 +129,15 @@ export function FinanceHeader({
                   aria-hidden="true"
                   className="shrink-0"
                 />
-                <span className={styles.label}>{sections[key]}</span>
+                <span className={styles.label}>{name}</span>
               </>
             );
 
-            if (preview) {
+            if (preview && key !== "inbox") {
               return (
                 <button
-                  aria-label={sections[key]}
-                  title={collapsed ? sections[key] : undefined}
+                  aria-label={name}
+                  title={collapsed ? name : undefined}
                   aria-pressed={isActive}
                   key={key}
                   onClick={() => {
@@ -146,8 +152,8 @@ export function FinanceHeader({
 
             return (
               <Link
-                aria-label={sections[key]}
-                title={collapsed ? sections[key] : undefined}
+                aria-label={name}
+                title={collapsed ? name : undefined}
                 aria-current={isActive ? "page" : undefined}
                 href={href}
                 prefetch

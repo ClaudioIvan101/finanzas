@@ -27,9 +27,14 @@ it.each([true, false])("keeps a labeled, decorative icon per tab (preview: %s)",
   const html = renderToStaticMarkup(createElement(FinanceHeader, { preview }));
   const nav = html.split("<nav")[1].split("</nav>")[0];
   const tabs = nav.match(/<(?:button|a)\b.*?<\/(?:button|a)>/g) ?? [];
-  expect(tabs).toHaveLength(Object.keys(sections).length);
+  const labels = preview ? Object.values(sections) : [
+    "Resumen", "Movimientos", "Cuentas", "Inbox", "Presupuestos", "Categorías", "Metas",
+  ];
+  expect(tabs).toHaveLength(labels.length);
+  if (preview) expect(nav).not.toContain("/inbox");
+  else expect(tabs[3]).toContain('href="/inbox"');
   tabs.forEach((tab, index) => {
-    expect(tab).toContain(`aria-label="${Object.values(sections)[index]}"`);
+    expect(tab).toContain(`aria-label="${labels[index]}"`);
     expect(tab).toMatch(/<svg[^>]*aria-hidden="true"/);
     expect(tab).toContain('stroke-width="1.5"');
   });
