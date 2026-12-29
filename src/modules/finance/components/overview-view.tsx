@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, TrendingDown, TrendingUp } from "lucide-react";
 import { balanceSeries } from "../balance-series";
-import type { Entry, Ledger, Resource, summarize } from "../domain";
+import { recentEntries, type Ledger, type Resource, type summarize } from "../domain";
 import { money, sectionRoutes } from "../format";
 import { MonthlyFlow } from "./monthly-flow";
 import { RecentEntriesTable } from "./recent-entries-table";
@@ -11,7 +11,6 @@ import styles from "../dashboard.module.css";
 export function OverviewView({
   ledger,
   report,
-  entries,
   accounts,
   month,
   today,
@@ -21,7 +20,6 @@ export function OverviewView({
 }: {
   ledger: Ledger;
   report: ReturnType<typeof summarize>;
-  entries: Entry[];
   accounts: Record<string, string>;
   month: string;
   today: string;
@@ -88,7 +86,8 @@ export function OverviewView({
       </section>
 
       <RecentEntriesTable
-        entries={entries}
+        entries={recentEntries(report.entries)}
+        accountIcons={Object.fromEntries(ledger.accounts.map((a) => [a.id, a.icon]))}
         accounts={accounts}
         categories={ledger.categories}
         preview={preview}

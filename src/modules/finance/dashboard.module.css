@@ -410,13 +410,16 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--muted-foreground);
+  background: var(--flow-color);
 }
-.flowSummary > div:first-child .flowTrack span {
-  background: var(--ink);
+.flowSummary > div {
+  --flow-color: var(--destructive);
 }
-.flowSummary > div:first-child svg {
-  color: var(--ink);
+.flowSummary > div:first-child {
+  --flow-color: var(--ink);
+}
+.flowRow svg {
+  color: var(--flow-color);
 }
 .flowRatio {
   color: var(--muted-foreground);
@@ -661,8 +664,10 @@
   flex-wrap: wrap;
   margin: 16px 0 8px;
 }
-.filters input,
-.filters select {
+.filters input {
+  flex: 1;
+  min-width: 180px;
+  height: 40px;
   max-width: 100%;
   background: var(--background);
   color: var(--foreground);
@@ -672,15 +677,10 @@
   font-size: 0.86rem;
   transition: border-color 0.18s var(--ease-out);
 }
-.filters input:focus,
-.filters select:focus {
+.filters input:focus {
   outline: none;
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent);
-}
-.filters input {
-  flex: 1;
-  min-width: 180px;
 }
 
 @media (max-width: 1100px) {

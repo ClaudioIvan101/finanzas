@@ -1,5 +1,5 @@
 import { and, count, eq, inArray, sql } from "drizzle-orm";
-import { getDb } from "@/db";
+import { getDb, type Database } from "@/db";
 import * as tables from "@/db/schema";
 import type { Repository } from "./application";
 import { defaultCategories, type Ledger } from "./domain";
@@ -8,9 +8,9 @@ function categoryDomainError(code: "CATEGORY_IN_USE" | "CATEGORY_LAST" | "BUDGET
   return Object.assign(new Error(code), { cause: { code } });
 }
 
-export const repository: Repository = {
+export const financeRepository = (connect: () => Omit<Database, "$client">): Repository => ({
   async load(userId) {
-    const db = getDb();
+    const db = connect();
     // Una sola consulta SELECT lee las 5 tablas sobre un mismo snapshot MVCC
     // atómico en PostgreSQL (1 round-trip).
     const result = await db.execute(sql`
@@ -31,7 +31,8 @@ export const repository: Repository = {
           (
             SELECT json_agg(t)
             FROM (
-              SELECT id, name, amount, kind, category, account, destination, date::text AS date, icon
+              SELECT id, name, amount, kind, category, account, destination, date::text AS date, icon,
+                     EXTRACT(EPOCH FROM updated_at) * 1000 AS "updatedAt"
               FROM entries
               WHERE user_id = ${userId}
               ORDER BY date DESC, id
@@ -119,7 +120,7 @@ export const repository: Repository = {
     };
   },
   async write(userId, command) {
-    const db = getDb();
+    const db = connect();
     const { resource, action, id } = command;
 
     if (resource === "budgets" && action !== "delete") {
@@ -301,7 +302,10 @@ export const repository: Repository = {
     void _r;
     void _a;
     void _id;
-    const query = db.update(table).set(data);
+    const changes = resource === "entries" ? { ...data, updatedAt: sql`now()` } : data;
+    const query = db.update(table).set(changes);
     return (await query.where(owned).returning({ id: table.id })).length === 1;
   },
-};
+});
+
+export const repository = financeRepository(getDb);

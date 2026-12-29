@@ -93,6 +93,135 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+:is(
+  .choice-field,
+  .choice-input,
+  [data-slot="select-trigger"],
+  [data-slot="select-content"],
+  [data-slot="combobox-content"],
+  [data-slot="combobox-chips"]
+) {
+  --input: light-dark(#d9d9d9, #363636);
+  --ring: light-dark(#737373, #a3a3a3);
+  --accent: light-dark(#f3f3f3, #262626);
+  --accent-foreground: var(--foreground);
+  caret-color: var(--foreground);
+}
+
+:is(.choice-field, .choice-input, [data-slot="select-trigger"]) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background-color: light-dark(#fafafa, #0a0a0a);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+
+  &:not([data-size="sm"]) {
+    height: 40px;
+  }
+  &:not(:disabled, :has(:disabled), [aria-invalid="true"], :has([aria-invalid="true"])):hover {
+    border-color: color-mix(in srgb, var(--ring) 40%, var(--input));
+  }
+  &:is(:focus-within, [aria-expanded="true"]) {
+    outline: none;
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 16%, transparent);
+  }
+  &:is([aria-invalid="true"], :has([aria-invalid="true"])) {
+    border-color: var(--destructive);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.choice-field {
+  display: block;
+  appearance: none;
+  cursor: pointer;
+  padding: 0 2.25rem 0 0.75rem;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23858d8b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 1rem;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Keep the platform picker where customizable native selects aren't available. */
+@supports (appearance: base-select) {
+  .choice-field,
+  .choice-field::picker(select) {
+    appearance: base-select;
+  }
+  .choice-field::picker-icon {
+    display: none;
+  }
+  .choice-field {
+    display: flex;
+    align-items: center;
+  }
+  .choice-field::picker(select) {
+    margin-block: 5px;
+    padding: 4px;
+    max-height: min(18rem, 45dvh);
+    max-width: calc(100vw - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    color: var(--popover-foreground);
+    background: var(--popover);
+  }
+  .choice-field option::checkmark {
+    order: 1;
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: currentColor;
+  }
+}
+
+:is([data-slot="select-content"], [data-slot="combobox-content"]) {
+  border-radius: var(--radius);
+  min-width: min(var(--anchor-width), var(--available-width));
+}
+
+:is(.choice-field option, [data-slot="select-item"], [data-slot="combobox-item"]) {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &[data-slot] {
+    padding-right: 2rem;
+  }
+  &:is(:checked, [aria-selected="true"]) {
+    background: transparent;
+    color: var(--foreground);
+  }
+  &:is(:hover, :focus-visible, [data-highlighted]):not(:disabled, [data-disabled]) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  &:focus-visible {
+    outline: 1px solid var(--ring);
+    outline-offset: -1px;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

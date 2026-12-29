@@ -45,9 +45,20 @@ export type Entry = Account & {
   account: string;
   destination: string | null;
   date: string;
+  updatedAt?: number;
   kind: "income" | "expense" | "transfer";
   category: Category | null;
 };
+export function recentEntries(entries: readonly Entry[]) {
+  return [...entries]
+    .sort((a, b) =>
+      (b.updatedAt ?? 0) - (a.updatedAt ?? 0) ||
+      b.date.localeCompare(a.date) ||
+      a.id.localeCompare(b.id),
+    )
+    .slice(0, 5);
+}
+
 export type Ledger = {
   accounts: Account[];
   entries: Entry[];

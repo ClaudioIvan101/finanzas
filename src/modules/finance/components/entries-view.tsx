@@ -53,6 +53,7 @@ export function EntriesView({
             onChange={(e) => setQuery(e.target.value)}
           />
           <select
+            className="choice-field"
             aria-label="Tipo"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
@@ -65,6 +66,7 @@ export function EntriesView({
             ))}
           </select>
           <select
+            className="choice-field"
             aria-label="Cuenta"
             value={account}
             onChange={(e) => setAccount(e.target.value)}

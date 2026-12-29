@@ -67,7 +67,6 @@ export function Dashboard({
           <OverviewView
             ledger={ledger}
             report={report}
-            entries={report.entries.slice(0, 5)}
             accounts={accounts}
             month={month}
             today={today}

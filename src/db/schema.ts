@@ -5,15 +5,37 @@ import {
   date,
   foreignKey,
   index,
+  jsonb,
   pgTable,
   primaryKey,
   text,
+  timestamp,
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import type { Category, CategoryKind, Entry } from "../modules/finance/domain";
 import type { FinanceIconId } from "../modules/finance/icons";
 import type { IconColor } from "../modules/finance/icon-colors";
+import type { PendingEntry } from "../modules/telegram/commands";
+
+export const telegramLinks = pgTable("telegram_links", {
+  userId: text("user_id").primaryKey(),
+  chatId: bigint("chat_id", { mode: "number" }).unique(),
+  tokenHash: text("token_hash").unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  lastMessageId: bigint("last_message_id", { mode: "number" }).notNull().default(0),
+  pending: jsonb("pending").$type<PendingEntry>(),
+}, (t) => [
+  check("telegram_link_state", sql`
+    (${t.chatId} is null and ${t.tokenHash} is not null and ${t.expiresAt} is not null and ${t.pending} is null)
+    or (${t.chatId} is not null and ${t.tokenHash} is null and ${t.expiresAt} is null)
+  `),
+]);
+
+export const telegramUpdates = pgTable("telegram_updates", {
+  updateId: bigint("update_id", { mode: "number" }).primaryKey(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 const money = (name: string) => bigint(name, { mode: "number" }).notNull();
 function fields() {
@@ -44,6 +66,7 @@ export const entries = pgTable(
     account: uuid("account").notNull(),
     destination: uuid("destination"),
     date: date("date").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     icon: text("icon").$type<FinanceIconId>(),
   },
   (t) => [

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { useDialogDismiss } from "./use-dialog-dismiss";
 import {
   ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
-  ChevronDown,
   Plus,
   Tag,
   Target,
@@ -69,21 +69,14 @@ function SelectField({
   return (
     <label className="block text-xs font-semibold text-muted-foreground">
       {label}
-      <span className="relative mt-1.5 block">
-        <select
-          name={name}
-          required={required}
-          defaultValue={defaultValue}
-          className="block h-10 w-full appearance-none rounded-xl border border-input bg-background pl-3 pr-9 text-sm font-medium text-foreground outline-none transition-[border-color,box-shadow] hover:border-foreground/25 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60"
-        >
-          {children}
-        </select>
-        <ChevronDown
-          size={15}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
-        />
-      </span>
+      <select
+        name={name}
+        required={required}
+        defaultValue={defaultValue}
+        className="choice-field mt-1.5 w-full"
+      >
+        {children}
+      </select>
     </label>
   );
 }
@@ -120,7 +113,6 @@ export function Editor({
   const [removing, setRemoving] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
-  const dialog = useRef<HTMLDialogElement>(null);
 
   function backToBudget() {
     setCreatingCategory(false);
@@ -130,9 +122,7 @@ export function Editor({
   }
   const dismiss = creatingCategory ? backToBudget : close;
 
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
+  const dialog = useDialogDismiss(pending ? undefined : dismiss);
 
   const transfer = kind === "transfer";
   const accountOptions = ledger.accounts.map((x) => (
@@ -185,14 +175,7 @@ export function Editor({
 
   return (
     <dialog
-      ref={dialog}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!pending) dismiss();
-      }}
-      onClick={(event) => {
-        if (event.target === dialog.current && !pending) dismiss();
-      }}
+      {...dialog}
       aria-labelledby="editor-title"
       className="m-auto flex max-h-[92dvh] w-[min(94vw,460px)] flex-col overflow-visible rounded-2xl border border-border bg-card p-0 text-foreground shadow-[0_24px_60px_rgba(15,31,27,0.16)] backdrop:bg-foreground/30 backdrop:backdrop-blur-[2px]"
     >

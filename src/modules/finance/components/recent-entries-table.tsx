@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { CategoryItem, Entry, Resource } from "../domain";
+import type { Account, CategoryItem, Entry, Resource } from "../domain";
 import { entryTypes, money, sectionRoutes } from "../format";
 import { getFinanceIcon } from "../icons";
 import { iconStyle } from "../icon-colors";
@@ -37,6 +37,7 @@ function formatShortDate(date: string) {
 export function RecentEntriesTable({
   entries,
   accounts,
+  accountIcons,
   categories = [],
   preview = false,
   onEdit,
@@ -44,6 +45,7 @@ export function RecentEntriesTable({
 }: {
   entries: Entry[];
   accounts: Record<string, string>;
+  accountIcons: Record<string, Account["icon"]>;
   categories?: CategoryItem[];
   preview?: boolean;
   onEdit?: (resource: Resource, id: string) => void;
@@ -118,7 +120,9 @@ export function RecentEntriesTable({
             <TableBody>
               {entries.map((entry) => {
                 const category = entry.category ? categoryIcons.get(entry.category) : null;
-                const custom = getFinanceIcon(entry.icon ?? category?.icon);
+                const CategoryIcon = getFinanceIcon(category?.icon)?.component;
+                const AccountIcon = getFinanceIcon(accountIcons[entry.account])?.component ?? Wallet;
+                const custom = getFinanceIcon(entry.icon) ?? getFinanceIcon(category?.icon);
                 const Icon =
                   custom?.component ??
                   (entry.kind === "income"
@@ -172,7 +176,10 @@ export function RecentEntriesTable({
                     </TableCell>
 
                     <TableCell className="hidden sm:table-cell">
-                      <span className="inline-flex rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                        {CategoryIcon && (
+                          <CategoryIcon size={14} aria-hidden="true" style={iconStyle(category?.color, false)} />
+                        )}
                         {entry.category ?? entryTypes[entry.kind]}
                       </span>
                     </TableCell>
@@ -186,7 +193,7 @@ export function RecentEntriesTable({
                             className="shrink-0 text-ink"
                           />
                         ) : (
-                          <Wallet
+                          <AccountIcon
                             size={14}
                             aria-hidden="true"
                             className="shrink-0 text-ink"

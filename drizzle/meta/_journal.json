@@ -29,6 +29,20 @@
       "when": 1798560399393,
       "tag": "0003_bitter_living_mummy",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798583821123,
+      "tag": "0004_entry_last_modified",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798585500640,
+      "tag": "0005_telegram",
+      "breakpoints": true
     }
   ]
 }

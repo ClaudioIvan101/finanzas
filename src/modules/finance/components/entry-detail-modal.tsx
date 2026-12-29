@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useDialogDismiss } from "../use-dialog-dismiss";
 import {
   ArrowDownLeft,
   ArrowLeftRight,
@@ -40,11 +40,7 @@ export function EntryDetailModal({
   onClose: () => void;
   onEdit?: () => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
+  const dialog = useDialogDismiss(onClose);
 
   const category = entry.category
     ? categories.find((c) => c.name === entry.category)
@@ -66,14 +62,7 @@ export function EntryDetailModal({
 
   return (
     <dialog
-      ref={dialogRef}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) onClose();
-      }}
+      {...dialog}
       aria-labelledby="entry-detail-title"
       className="m-auto flex w-[min(94vw,420px)] flex-col overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-[0_24px_60px_rgba(15,31,27,0.18)] backdrop:bg-foreground/30 backdrop:backdrop-blur-[2px]"
     >
