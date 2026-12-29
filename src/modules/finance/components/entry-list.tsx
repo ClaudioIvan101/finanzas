@@ -7,6 +7,7 @@ import {
 import type { CategoryItem, Entry, Resource } from "../domain";
 import { entryTypes, money } from "../format";
 import { getFinanceIcon } from "../icons";
+import { iconStyle } from "../icon-colors";
 import styles from "../dashboard.module.css";
 
 export function EntryList({
@@ -27,13 +28,12 @@ export function EntryList({
   }
 
   const categoryIcons = new Map(
-    categories.map((category) => [category.name, category.icon]),
+    categories.map((category) => [category.name, category]),
   );
 
   return entries.map((x) => {
-    const custom = getFinanceIcon(
-      x.icon ?? (x.category ? categoryIcons.get(x.category) : null),
-    );
+    const category = x.category ? categoryIcons.get(x.category) : null;
+    const custom = getFinanceIcon(x.icon ?? category?.icon);
     const Icon =
       custom?.component ??
       (x.kind === "income"
@@ -44,7 +44,7 @@ export function EntryList({
 
     return (
       <div key={x.id} className={styles.item}>
-        <span className={styles[x.kind]} title={custom?.label ?? entryTypes[x.kind]}>
+        <span style={iconStyle(category?.color)} className={styles[x.kind]} title={custom?.label ?? entryTypes[x.kind]}>
           <Icon size={19} />
         </span>
         <div>

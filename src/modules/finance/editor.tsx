@@ -6,6 +6,7 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   ChevronDown,
+  Plus,
   Tag,
   Target,
   Trash2,
@@ -13,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  budgetCategories,
   defaultCategories,
   type CategoryKind,
   type Entry,
@@ -111,10 +113,22 @@ export function Editor({
   const initialIcon =
     row && "icon" in row ? (row.icon ?? null) : null;
   const [icon, setIcon] = useState<FinanceIconId | null>(initialIcon);
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [categoryIcon, setCategoryIcon] = useState<FinanceIconId | null>(null);
+  const [createdCategory, setCreatedCategory] = useState<string>();
+  const createButton = useRef<HTMLButtonElement>(null);
   const [removing, setRemoving] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
+
+  function backToBudget() {
+    setCreatingCategory(false);
+    setCategoryIcon(null);
+    setMessage("");
+    requestAnimationFrame(() => createButton.current?.focus());
+  }
+  const dismiss = creatingCategory ? backToBudget : close;
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -139,11 +153,7 @@ export function Editor({
   const filteredCategoryNames = Array.from(
     new Set([
       ...availableCategories
-        .filter((c) =>
-          resource === "budgets"
-            ? c.kind !== "income"
-            : c.kind === kind || c.kind === "both",
-        )
+        .filter((c) => c.kind === kind || c.kind === "both")
         .map((c) => c.name),
       ...(currentCategoryValue ? [currentCategoryValue] : []),
     ]),
@@ -153,6 +163,9 @@ export function Editor({
       ? filteredCategoryNames
       : availableCategories.map((c) => c.name)
   ).map((c) => <option key={c}>{c}</option>);
+  const budgetOptions = budgetCategories(ledger.categories, createdCategory);
+  const needsCategory = resource === "budgets" && !removing &&
+    !creatingCategory && budgetOptions.length === 0;
   const amountLabel = {
     accounts: "Saldo inicial",
     entries: "Importe",
@@ -175,10 +188,10 @@ export function Editor({
       ref={dialog}
       onCancel={(event) => {
         event.preventDefault();
-        if (!pending) close();
+        if (!pending) dismiss();
       }}
       onClick={(event) => {
-        if (event.target === dialog.current && !pending) close();
+        if (event.target === dialog.current && !pending) dismiss();
       }}
       aria-labelledby="editor-title"
       className="m-auto flex max-h-[92dvh] w-[min(94vw,460px)] flex-col overflow-visible rounded-2xl border border-border bg-card p-0 text-foreground shadow-[0_24px_60px_rgba(15,31,27,0.16)] backdrop:bg-foreground/30 backdrop:backdrop-blur-[2px]"
@@ -188,13 +201,13 @@ export function Editor({
           className="text-lg font-bold tracking-[-0.02em] text-foreground"
           id="editor-title"
         >
-          {title} {labels[resource]}
+          {creatingCategory ? "Nueva categoría de gasto" : `${title} ${labels[resource]}`}
         </h2>
         <button
           type="button"
           disabled={pending}
           aria-label="Cerrar"
-          onClick={close}
+          onClick={dismiss}
           className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-95 disabled:opacity-50"
         >
           <X size={18} />
@@ -211,8 +224,15 @@ export function Editor({
               return setMessage("Elegí dos cuentas distintas.");
             }
           }
-          const input =
-            resource === "categories"
+          const input = creatingCategory
+            ? {
+                ...data,
+                action: "create",
+                resource: "categories",
+                id: crypto.randomUUID(),
+                kind: "expense",
+              }
+            : resource === "categories"
               ? {
                   ...data,
                   id,
@@ -231,6 +251,10 @@ export function Editor({
             try {
               const error = await save(input);
               if (error) setMessage(error);
+              else if (creatingCategory) {
+                setCreatedCategory(String(data.name).trim());
+                backToBudget();
+              }
               else close();
             } catch {
               setMessage("No se pudo confirmar el cambio. Revisá tu conexión.");
@@ -238,9 +262,34 @@ export function Editor({
           });
         }}
       >
+        {creatingCategory && (
+          <fieldset disabled={pending} className="px-5 py-4">
+            <label htmlFor="expense-category-name" className="block text-xs font-semibold text-muted-foreground">
+              Nombre
+            </label>
+            <div className="mt-1.5 flex items-center gap-2">
+              <IconPicker
+                value={categoryIcon}
+                onChange={setCategoryIcon}
+                defaultIcon={Tag}
+                defaultLabel="Etiqueta"
+                initialColor="green"
+              />
+              <input
+                autoFocus
+                id="expense-category-name"
+                name="name"
+                required
+                maxLength={70}
+                placeholder="Ej: Mascotas"
+                className={`${fieldClass} mt-0`}
+              />
+            </div>
+          </fieldset>
+        )}
         <fieldset
-          disabled={pending}
-          className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-visible px-5 py-4"
+          disabled={pending || creatingCategory}
+          className={creatingCategory ? "hidden" : "flex min-h-0 flex-1 flex-col gap-3.5 overflow-visible px-5 py-4"}
         >
           {removing ? (
             <p className="py-2 text-sm leading-relaxed text-muted-foreground">
@@ -346,6 +395,9 @@ export function Editor({
                       <IconPicker
                         value={icon}
                         onChange={setIcon}
+                        initialColor={resource === "categories"
+                          ? (row && "color" in row ? row.color ?? null : "green")
+                          : undefined}
                         defaultIcon={
                           resource === "accounts"
                             ? Wallet
@@ -522,17 +574,37 @@ export function Editor({
 
                   {resource === "budgets" && (
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                      <SelectField
-                        label="Categoría"
-                        name="category"
-                        defaultValue={
-                          row && "category" in row
-                            ? (row.category ?? undefined)
-                            : undefined
-                        }
-                      >
-                        {categoryOptions}
-                      </SelectField>
+                      <div className="min-w-0">
+                        {budgetOptions.length ? (
+                          <SelectField
+                            key={createdCategory}
+                            label="Categoría"
+                            name="category"
+                            required
+                            defaultValue={createdCategory ?? currentCategoryValue ?? ""}
+                          >
+                            {currentCategoryValue && !budgetOptions.includes(currentCategoryValue) && (
+                              <option value="">Seleccionar categoría</option>
+                            )}
+                            {budgetOptions.map((name) => <option key={name}>{name}</option>)}
+                          </SelectField>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">
+                            Necesitas una categoría de gasto para crear un presupuesto.
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          ref={createButton}
+                          className="mt-1 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-ink hover:underline"
+                          onClick={() => {
+                            setMessage("");
+                            setCreatingCategory(true);
+                          }}
+                        >
+                          <Plus size={14} aria-hidden="true" /> Crear categoría
+                        </button>
+                      </div>
                       <label className="block text-xs font-semibold text-muted-foreground">
                         Mes
                         <input
@@ -568,19 +640,27 @@ export function Editor({
               )}
             </>
           )}
-
-          {message && (
-            <p
-              role="alert"
-              className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
-            >
-              {message}
-            </p>
-          )}
         </fieldset>
+        {message && (
+          <p
+            role="alert"
+            className="mx-5 mb-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+          >
+            {message}
+          </p>
+        )}
 
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-5 py-3.5">
-          {row && (
+          {creatingCategory ? (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={backToBudget}
+              className="h-10 rounded-xl px-2 text-sm font-medium hover:bg-secondary"
+            >
+              Volver
+            </button>
+          ) : row && (
             <button
               type="button"
               disabled={pending}
@@ -597,10 +677,10 @@ export function Editor({
 
           <button
             type="submit"
-            disabled={pending}
+            disabled={pending || needsCategory}
             className={
               "inline-flex h-10 min-w-[120px] items-center justify-center rounded-xl px-5 text-sm font-semibold text-white transition-all active:scale-[0.98] disabled:opacity-60 " +
-              (row ? "" : "w-full ") +
+              (row || creatingCategory ? "" : "w-full ") +
               (removing
                 ? "bg-destructive hover:opacity-90"
                 : "bg-primary hover:bg-[var(--primary-hover)]")
@@ -610,7 +690,7 @@ export function Editor({
               ? "Guardando…"
               : removing
                 ? "Confirmar"
-                : "Guardar"}
+                : creatingCategory ? "Crear categoría" : "Guardar"}
           </button>
         </div>
       </form>

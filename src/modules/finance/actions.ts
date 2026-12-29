@@ -18,6 +18,8 @@ export async function save(input: unknown) {
     if (error instanceof UnauthorizedError) return "Vuelve a iniciar sesión.";
     const cause = error instanceof Error ? error.cause : null;
     if (cause && typeof cause === "object" && "code" in cause) {
+      if (cause.code === "BUDGET_CATEGORY")
+        return "Los presupuestos requieren una categoría de gasto o de ambos tipos.";
       if (cause.code === "CATEGORY_IN_USE")
         return "No se puede eliminar una categoría con movimientos o presupuestos asociados.";
       if (cause.code === "CATEGORY_LAST")

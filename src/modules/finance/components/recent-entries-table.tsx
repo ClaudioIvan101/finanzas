@@ -21,6 +21,7 @@ import {
 import type { CategoryItem, Entry, Resource } from "../domain";
 import { entryTypes, money, sectionRoutes } from "../format";
 import { getFinanceIcon } from "../icons";
+import { iconStyle } from "../icon-colors";
 import { EntryDetailModal } from "./entry-detail-modal";
 
 function formatShortDate(date: string) {
@@ -51,7 +52,7 @@ export function RecentEntriesTable({
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null);
 
   const categoryIcons = new Map(
-    categories.map((category) => [category.name, category.icon]),
+    categories.map((category) => [category.name, category]),
   );
 
   return (
@@ -116,12 +117,8 @@ export function RecentEntriesTable({
             </TableHeader>
             <TableBody>
               {entries.map((entry) => {
-                const custom = getFinanceIcon(
-                  entry.icon ??
-                    (entry.category
-                      ? categoryIcons.get(entry.category)
-                      : null),
-                );
+                const category = entry.category ? categoryIcons.get(entry.category) : null;
+                const custom = getFinanceIcon(entry.icon ?? category?.icon);
                 const Icon =
                   custom?.component ??
                   (entry.kind === "income"
@@ -148,6 +145,7 @@ export function RecentEntriesTable({
                     <TableCell className="whitespace-normal pl-4 pr-2 sm:whitespace-nowrap sm:px-4 sm:pl-6">
                       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                         <span
+                          style={iconStyle(category?.color)}
                           aria-hidden="true"
                           title={custom?.label ?? entryTypes[entry.kind]}
                           className={`inline-flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-10 ${

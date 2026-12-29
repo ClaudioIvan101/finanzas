@@ -14,6 +14,7 @@ import {
 import type { CategoryItem, Entry } from "../domain";
 import { entryTypes, money } from "../format";
 import { getFinanceIcon } from "../icons";
+import { iconStyle } from "../icon-colors";
 
 function formatFullDate(date: string) {
   return new Date(date + "T12:00:00Z").toLocaleDateString("es-AR", {
@@ -45,10 +46,10 @@ export function EntryDetailModal({
     dialogRef.current?.showModal();
   }, []);
 
-  const categoryIcon = entry.category
-    ? categories.find((c) => c.name === entry.category)?.icon
+  const category = entry.category
+    ? categories.find((c) => c.name === entry.category)
     : null;
-  const custom = getFinanceIcon(entry.icon ?? categoryIcon);
+  const custom = getFinanceIcon(entry.icon ?? category?.icon);
   const Icon =
     custom?.component ??
     (entry.kind === "income"
@@ -96,6 +97,7 @@ export function EntryDetailModal({
       <div className="space-y-5 px-5 py-5">
         <div className="flex items-center gap-3.5">
           <span
+            style={iconStyle(category?.color)}
             aria-hidden="true"
             className={`inline-flex size-12 shrink-0 items-center justify-center rounded-2xl ${
               isIncome

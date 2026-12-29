@@ -5,6 +5,7 @@ import { Pencil, Tag } from "lucide-react";
 import type { CategoryItem, CategoryKind, Entry, Resource } from "../domain";
 import { categoryKinds, money } from "../format";
 import { getFinanceIcon } from "../icons";
+import { iconStyle } from "../icon-colors";
 
 type KindFilter = "all" | CategoryKind;
 
@@ -133,6 +134,7 @@ export function CategoriesView({
               >
                 <div className="flex items-start justify-between gap-2">
                   <span
+                    style={iconStyle(category.color)}
                     aria-hidden="true"
                     className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ${
                       isEmerald

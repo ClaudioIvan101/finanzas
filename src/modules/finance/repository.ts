@@ -1,10 +1,10 @@
-import { and, count, eq, sql } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import * as tables from "@/db/schema";
 import type { Repository } from "./application";
 import { defaultCategories, type Ledger } from "./domain";
 
-function categoryDomainError(code: "CATEGORY_IN_USE" | "CATEGORY_LAST") {
+function categoryDomainError(code: "CATEGORY_IN_USE" | "CATEGORY_LAST" | "BUDGET_CATEGORY") {
   return Object.assign(new Error(code), { cause: { code } });
 }
 
@@ -67,7 +67,7 @@ export const repository: Repository = {
           (
             SELECT json_agg(t)
             FROM (
-              SELECT id, name, kind, icon
+              SELECT id, name, kind, icon, color
               FROM categories
               WHERE user_id = ${userId}
               ORDER BY name
@@ -103,6 +103,7 @@ export const repository: Repository = {
           name: tables.categories.name,
           kind: tables.categories.kind,
           icon: tables.categories.icon,
+          color: tables.categories.color,
         })
         .from(tables.categories)
         .where(eq(tables.categories.userId, userId))
@@ -121,6 +122,34 @@ export const repository: Repository = {
     const db = getDb();
     const { resource, action, id } = command;
 
+    if (resource === "budgets" && action !== "delete") {
+      const { category, amount, month, icon } = command;
+      return db.transaction(async (tx) => {
+        // Serialize with category edits so a concurrent rename cannot orphan the budget.
+        const [eligible] = await tx
+          .select({ id: tables.categories.id })
+          .from(tables.categories)
+          .where(and(
+            eq(tables.categories.userId, userId),
+            eq(tables.categories.name, category),
+            inArray(tables.categories.kind, ["expense", "both"]),
+          ))
+          .for("share");
+        if (!eligible) throw categoryDomainError("BUDGET_CATEGORY");
+
+        const table = tables.budgets;
+        const values = { category, amount, month, icon };
+        const result = action === "create"
+          ? await tx.insert(table).values({ ...values, userId, id })
+              .onConflictDoNothing({ target: [table.userId, table.id] })
+              .returning({ id: table.id })
+          : await tx.update(table).set(values)
+              .where(and(eq(table.userId, userId), eq(table.id, id)))
+              .returning({ id: table.id });
+        return result.length === 1;
+      });
+    }
+
     if (resource === "categories") {
       const owned = and(
         eq(tables.categories.userId, userId),
@@ -136,6 +165,7 @@ export const repository: Repository = {
             name: command.name,
             kind: command.kind,
             icon: command.icon ?? null,
+            color: command.color ?? null,
           })
           .onConflictDoNothing({
             target: [tables.categories.userId, tables.categories.id],
@@ -149,8 +179,19 @@ export const repository: Repository = {
           const [current] = await tx
             .select({ name: tables.categories.name })
             .from(tables.categories)
-            .where(owned);
+            .where(owned)
+            .for("update");
           if (!current) return false;
+
+          if (command.kind === "income") {
+            const [budget] = await tx.select({ id: tables.budgets.id })
+              .from(tables.budgets)
+              .where(and(
+                eq(tables.budgets.userId, userId),
+                eq(tables.budgets.category, current.name),
+              )).limit(1);
+            if (budget) throw categoryDomainError("BUDGET_CATEGORY");
+          }
 
           await tx
             .update(tables.categories)
@@ -158,6 +199,7 @@ export const repository: Repository = {
               name: command.name,
               kind: command.kind,
               icon: command.icon ?? null,
+              color: command.color,
             })
             .where(owned);
 
@@ -197,7 +239,8 @@ export const repository: Repository = {
         const [current] = await tx
           .select({ name: tables.categories.name })
           .from(tables.categories)
-          .where(owned);
+          .where(owned)
+          .for("update");
         if (!current) return false;
 
         const [usedEntry] = await tx

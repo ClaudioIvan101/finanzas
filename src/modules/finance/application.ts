@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { type Ledger } from "./domain";
 import { financeIconIds } from "./icons";
+import { iconColors } from "./icon-colors";
 
 const cents = z
   .string()
@@ -35,6 +36,7 @@ const command = z.union([
     resource: z.literal("categories"),
     name,
     kind: categoryKind,
+    color: z.enum(iconColors).nullish(),
     icon,
   }),
   z.object({

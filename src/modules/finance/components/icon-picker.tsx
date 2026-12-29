@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Search, type LucideIcon } from "lucide-react";
+import { Check, Search, type LucideIcon } from "lucide-react";
+import { iconColors, iconStyle, palette, type IconColor } from "../icon-colors";
 import { financeIcons, getFinanceIcon, type FinanceIconId } from "../icons";
 
 export function IconPicker({
@@ -10,13 +11,16 @@ export function IconPicker({
   onChange,
   defaultIcon: DefaultIcon,
   defaultLabel = "Predeterminado",
+  initialColor,
 }: {
   name?: string;
   value: FinanceIconId | null;
   onChange: (next: FinanceIconId | null) => void;
   defaultIcon: LucideIcon;
   defaultLabel?: string;
+  initialColor?: IconColor | null;
 }) {
+  const [color, setColor] = useState(initialColor);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,6 +52,7 @@ export function IconPicker({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         event.stopPropagation();
         setOpen(false);
         setQuery("");
@@ -70,10 +75,12 @@ export function IconPicker({
   return (
     <div ref={containerRef} className="relative shrink-0">
       <input type="hidden" name={name} value={value ?? ""} />
+      {color && <input type="hidden" name="color" value={color} />}
 
       <button
         type="button"
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
+        style={iconStyle(color)}
         aria-expanded={open}
         title={`Icono: ${selected ? selected.label : defaultLabel} (clic para cambiar)`}
         aria-label={`Elegir icono (actual: ${selected ? selected.label : defaultLabel})`}
@@ -91,7 +98,7 @@ export function IconPicker({
         <div
           role="dialog"
           aria-label="Biblioteca de iconos"
-          className="absolute top-[calc(100%+8px)] left-0 z-30 w-[min(340px,84vw)] rounded-2xl border border-border bg-card p-3 shadow-[0_16px_40px_rgba(15,31,27,0.18)]"
+          className="absolute top-[calc(100%+8px)] left-0 z-30 max-h-[40dvh] w-[min(340px,calc(94vw-44px))] overflow-y-auto rounded-2xl border border-border bg-card p-3 shadow-[0_16px_40px_rgba(15,31,27,0.18)]"
         >
           <div className="mb-2.5 flex items-center gap-2">
             <div className="relative flex-1">
@@ -104,6 +111,9 @@ export function IconPicker({
                 type="search"
                 autoFocus
                 value={query}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") event.preventDefault();
+                }}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar iconos"
                 aria-label="Buscar iconos"
@@ -124,6 +134,29 @@ export function IconPicker({
             </button>
           </div>
 
+          {initialColor !== undefined && (
+            <div role="group" aria-label="Color del icono" className="mb-2 grid grid-cols-8 gap-1">
+              {iconColors.map((tone) => (
+                <button
+                  key={tone}
+                  type="button"
+                  title={palette[tone].label}
+                  aria-label={palette[tone].label}
+                  aria-pressed={color === tone}
+                  className="grid aspect-square place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+                  onClick={() => setColor(tone)}
+                >
+                  <span
+                    style={{ backgroundColor: palette[tone].swatch }}
+                    className="grid size-6 place-items-center rounded-full border border-black/10 text-black"
+                  >
+                    {color === tone && <Check size={15} strokeWidth={3} />}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
           {filtered.length ? (
             <div
               role="listbox"
@@ -139,6 +172,7 @@ export function IconPicker({
                     type="button"
                     role="option"
                     aria-selected={active}
+                    style={iconStyle(color, active)}
                     title={icon.label}
                     aria-label={icon.label}
                     onClick={() => {

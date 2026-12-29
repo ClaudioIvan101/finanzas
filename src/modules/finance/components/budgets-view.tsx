@@ -2,18 +2,21 @@ import { Pencil, Target } from "lucide-react";
 import type { Ledger, Resource } from "../domain";
 import { money } from "../format";
 import { getFinanceIcon, type FinanceIconId } from "../icons";
+import { iconStyle, type IconColor } from "../icon-colors";
 
 function BudgetCard({
   title,
   spent,
   limit,
   icon,
+  color,
   onEdit,
 }: {
   title: string;
   spent: number;
   limit: number;
   icon?: FinanceIconId | null;
+  color?: IconColor | null;
   onEdit?: () => void;
 }) {
   const Icon = getFinanceIcon(icon)?.component ?? Target;
@@ -41,6 +44,7 @@ function BudgetCard({
             </button>
           )}
           <span
+            style={iconStyle(color)}
             aria-hidden="true"
             className={`inline-flex size-9 shrink-0 items-center justify-center rounded-xl ${
               isOver
@@ -141,7 +145,7 @@ export function BudgetsView({
   );
 
   const categoryIcons = new Map(
-    categories.map((category) => [category.name, category.icon]),
+    categories.map((category) => [category.name, category]),
   );
 
   return (
@@ -163,7 +167,8 @@ export function BudgetsView({
           title={budget.category}
           spent={spending[budget.category] ?? 0}
           limit={budget.amount}
-          icon={budget.icon ?? categoryIcons.get(budget.category)}
+          icon={budget.icon ?? categoryIcons.get(budget.category)?.icon}
+          color={categoryIcons.get(budget.category)?.color}
           onEdit={
             !preview && onEdit
               ? () => onEdit("budgets", budget.id)

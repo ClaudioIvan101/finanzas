@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type { Category, CategoryKind, Entry } from "../modules/finance/domain";
 import type { FinanceIconId } from "../modules/finance/icons";
+import type { IconColor } from "../modules/finance/icon-colors";
 
 const money = (name: string) => bigint(name, { mode: "number" }).notNull();
 function fields() {
@@ -96,6 +97,7 @@ export const categories = pgTable(
     id: uuid("id").notNull(),
     name: text("name").notNull(),
     kind: text("kind").$type<CategoryKind>().notNull(),
+    color: text("color").$type<IconColor>(),
     icon: text("icon").$type<FinanceIconId>(),
   },
   (t) => [

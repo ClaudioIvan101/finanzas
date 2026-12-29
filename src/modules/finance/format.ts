@@ -18,15 +18,6 @@ export const sectionRoutes: Record<Section, string> = {
   goals: "/metas",
 };
 
-export const mobileSectionLabels: Record<Section, string> = {
-  overview: "Resumen",
-  entries: "Actividad",
-  accounts: "Cuentas",
-  budgets: "Límites",
-  categories: "Categ.",
-  goals: "Metas",
-};
-
 export const entryTypes = {
   income: "Ingreso",
   expense: "Gasto",

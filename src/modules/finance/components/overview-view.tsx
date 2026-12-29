@@ -1,14 +1,9 @@
 import Link from "next/link";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  TrendingDown,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowUpRight, TrendingDown, TrendingUp } from "lucide-react";
 import { balanceSeries } from "../balance-series";
 import type { Entry, Ledger, Resource, summarize } from "../domain";
 import { money, sectionRoutes } from "../format";
-import { BalanceChart } from "./balance-chart";
+import { MonthlyFlow } from "./monthly-flow";
 import { RecentEntriesTable } from "./recent-entries-table";
 import { SpendingChart } from "./spending-chart";
 import styles from "../dashboard.module.css";
@@ -37,9 +32,6 @@ export function OverviewView({
   const currentMonth = today.slice(0, 7);
   const net = report.income - report.expense;
   const netState = net > 0 ? "positive" : net < 0 ? "negative" : "neutral";
-  const flowTotal = report.income + report.expense;
-  const incomePct =
-    flowTotal > 0 ? Math.round((report.income / flowTotal) * 100) : 50;
 
   return (
     <div className="flex flex-col gap-5">
@@ -87,41 +79,12 @@ export function OverviewView({
           </div>
         </article>
 
-        <div className={styles.statementRight}>
-          <div className={styles.flowSummary}>
-            <div className={styles.flowRow}>
-              <div className={styles.flowStat}>
-                <small>
-                  <ArrowDownLeft size={14} className={styles.flowIncomeIcon} />
-                  Ingresos
-                </small>
-                <span className={styles.flowIncomeValue}>
-                  {money(report.income)}
-                </span>
-              </div>
-              <div className={`${styles.flowStat} ${styles.flowStatEnd}`}>
-                <small>
-                  <ArrowUpRight size={14} className={styles.flowExpenseIcon} />
-                  Gastos
-                </small>
-                <span>{money(report.expense)}</span>
-              </div>
-            </div>
-            {flowTotal > 0 && (
-              <div className={styles.flowRatio} aria-hidden="true">
-                <span
-                  className={styles.flowRatioIn}
-                  style={{ width: `${incomePct}%` }}
-                />
-              </div>
-            )}
-          </div>
-
-          <BalanceChart
-            key={month}
-            values={balanceSeries(report.entries, report.total, month, today)}
-          />
-        </div>
+        <MonthlyFlow
+          month={month}
+          income={report.income}
+          expense={report.expense}
+          values={balanceSeries(report.entries, report.total, month, today)}
+        />
       </section>
 
       <RecentEntriesTable

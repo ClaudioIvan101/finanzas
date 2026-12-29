@@ -1,4 +1,5 @@
 import type { FinanceIconId } from "./icons";
+import type { IconColor } from "./icon-colors";
 
 export type CategoryKind = "expense" | "income" | "both";
 export type Category = string;
@@ -7,7 +8,14 @@ export type CategoryItem = {
   name: string;
   kind: CategoryKind;
   icon?: FinanceIconId | null;
+  color?: IconColor | null;
 };
+
+export function budgetCategories(categories: CategoryItem[], created?: string) {
+  const names = categories.filter((item) => item.kind !== "income").map((item) => item.name);
+  if (created && !categories.some((item) => item.name === created)) names.push(created);
+  return names;
+}
 
 export const defaultCategories: ReadonlyArray<{
   name: string;
