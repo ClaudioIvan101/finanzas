@@ -18,7 +18,9 @@ it("exposes linking and revocation only when available", () => {
     renderToStaticMarkup(createElement(TelegramSettings, { initial }));
   expect(render("ready")).toContain("Vincular Telegram");
   expect(render("linked")).toContain("Desvincular");
-  expect(render("disabled")).not.toContain("<button");
+  expect(render("disabled")).not.toContain("Vincular Telegram");
+  expect(render("disabled")).toContain("Token de BotFather");
+  expect(render("disabled")).toContain('type="password"');
 });
 const chat = { id: 801, type: "private" };
 const sender = { id: chat.id, is_bot: false };

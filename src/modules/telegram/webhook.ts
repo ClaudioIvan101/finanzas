@@ -15,6 +15,13 @@ export async function webhook(
   if (supplied.length !== secret.length || !timingSafeEqual(supplied, Buffer.from(secret))) {
     return new Response(null, { status: 403 });
   }
+  return respond(request, dispatch);
+}
+
+export async function respond(
+  request: Request,
+  dispatch: (message: TelegramUpdate) => Promise<string | null>,
+) {
   const update = telegramUpdate(await request.json().catch(() => null));
   if (!update) return new Response(null, { status: 204 });
   try {

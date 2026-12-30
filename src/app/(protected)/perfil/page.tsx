@@ -5,7 +5,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { requireUser, UnauthorizedError } from "@/lib/auth";
 import { ProfileView } from "@/modules/auth";
 import { loadPrivateFinanceData } from "@/modules/finance/server";
-import { connectionStatus } from "@/modules/telegram/config";
+import { telegramProfile } from "@/modules/telegram/config";
 
 export const metadata = {
   title: "Mi perfil — Finanstly",
@@ -20,7 +20,7 @@ async function PrivateProfile() {
   });
   const [{ ledger }, telegram] = await Promise.all([
     loadPrivateFinanceData(),
-    connectionStatus(user.id),
+    telegramProfile(user.id),
   ]);
 
   return (

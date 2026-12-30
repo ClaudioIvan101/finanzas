@@ -15,12 +15,23 @@ Aplicación SaaS de finanzas personales construida con Next.js (App Router), Typ
 
 ## Telegram (opcional)
 
-El bot de Telegram funciona con datos reales y comandos en español. El Inbox web sigue siendo una demostración independiente.
+El bot oficial y un bot personal por usuario pueden coexistir. Ambos usan datos reales y comandos en español; las vinculaciones y confirmaciones son independientes. El Inbox web sigue siendo una demostración. Antes de desplegar, aplica las migraciones hasta `0006_dual_telegram`; se conservan las conexiones oficiales anteriores.
+
+### Bot personal
+
+1. Configura `NEXT_PUBLIC_APP_URL` con el origen HTTPS público antes de compilar y desplegar. No requiere las variables del bot oficial.
+2. En **Mi perfil → Telegram → Bot personal**, ingresa el token de un bot exclusivo de BotFather y selecciona **Conectar bot**. No uses un bot con otro servicio de sondeo activo. Se verifica la identidad y se rechaza un webhook ajeno. El registro automático usa `POST /api/telegram?bot=<id>` con un secreto aleatorio independiente. No se guarda el token: solo se conserva un resumen del secreto del webhook y del enlace temporal. No registres los cuerpos de las solicitudes ni las URL salientes de la API de Telegram en herramientas de monitoreo.
+3. Abre el enlace privado, pulsa **Iniciar** y verifica la conexión desde el perfil. El enlace es personal, vence en cinco minutos y se puede regenerar. Si falló el registro, vuelve a intentarlo con el mismo bot.
+4. Para desconectar, selecciona **Desvincular bot**. Puedes volver a ingresar el token para retirar también el webhook remoto. Sin token o si Telegram no responde se revoca el acceso local; el webhook anterior puede quedar registrado sin acceso a datos. Para retirarlo, vuelve a conectar el mismo bot y desvincúlalo con el token.
+
+### Bot oficial compartido
 
 1. Configura `TELEGRAM_BOT_USERNAME` (sin `@`) y `TELEGRAM_WEBHOOK_SECRET` tanto en el servidor como en el entorno de registro. Genera un secreto privado de 32 bytes aleatorios en Base64URL. Nunca lo publiques ni lo compartas por chat.
-2. Aplica las migraciones hasta `0005_telegram` con el flujo habitual del proyecto y despliega en HTTPS. El endpoint es `POST /api/telegram`. Usa un bot y un secreto distintos por entorno.
+2. Despliega en HTTPS. El endpoint es `POST /api/telegram`. Usa un bot y un secreto distintos por entorno.
 3. Solo en el entorno privado de registro, define `NEXT_PUBLIC_APP_URL` con el origen HTTPS de producción y `TELEGRAM_BOT_TOKEN` con el token de BotFather. Ejecuta `npm run telegram:webhook` para revisar el destino sin contactar a Telegram. Cuando sea correcto, `npm run telegram:webhook -- --apply` verifica la identidad del bot y **reemplaza** su webhook. Repite el registro si rotas el secreto.
 4. En **Mi perfil → Telegram**, elige **Vincular Telegram**, abre el enlace personal y pulsa **Iniciar** en tu chat privado. Vuelve al perfil y verifica la conexión. El enlace vence en cinco minutos y es de un solo uso. Desvincula desde el perfil para revocar el acceso.
+
+### Comandos de ambos bots
 
 Prueba `/saldo`, `/gastos`, `/cuentas`, `/categorias` o `/ayuda`. Para registrar un movimiento: `/gasto 8.500,50 Comida | Efectivo | Almuerzo` o `/ingreso 50000 Sueldo | Banco`. Usa nombres de tu cuenta. Si solo tienes una cuenta puedes omitirla. Verifica el importe, la categoría y la cuenta antes de pulsar el comando de confirmación de la vista previa. También puedes usar `/cancelar`. Los registros usan la fecha de Argentina.
 

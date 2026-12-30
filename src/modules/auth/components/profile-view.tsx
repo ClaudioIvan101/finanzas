@@ -341,7 +341,7 @@ export function ProfileView({
             </div>
           </section>
 
-          <TelegramSettings initial={telegram} />
+          <TelegramSettings initial={telegram.official} personal={telegram.personal} />
 
           <section className="rounded-[22px] border border-border bg-card p-6">
             <h2 className="text-base font-bold tracking-[-0.02em] text-foreground">

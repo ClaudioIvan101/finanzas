@@ -9,46 +9,56 @@ import { financeRepository } from "@/modules/finance/repository";
 import type { TelegramUpdate } from "@/modules/inbox/telegram";
 import { help, names, normalize, parseEntry, resolveEntry } from "./commands";
 
-const hash = (token: string) => createHash("sha256").update(token).digest("hex");
+export const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 const argentina = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
 
 export async function issueLink(db: Database, userId: string) {
   const token = randomBytes(32).toString("base64url");
   const values = { tokenHash: hash(token), expiresAt: sql`now() + interval '5 minutes'` };
   const [created] = await db.insert(links).values({ userId, ...values })
-    .onConflictDoUpdate({ target: links.userId, set: values, setWhere: isNull(links.chatId) })
+    .onConflictDoUpdate({ target: [links.userId, links.botKey], set: values, setWhere: isNull(links.chatId) })
     .returning({ userId: links.userId });
   return created ? token : null;
 }
 
 export async function isLinked(db: Database, userId: string) {
-  const [link] = await db.select({ chat: links.chatId }).from(links).where(eq(links.userId, userId));
+  const [link] = await db.select({ chat: links.chatId }).from(links)
+    .where(and(eq(links.userId, userId), eq(links.botKey, "official")));
   return !!link?.chat;
 }
 
 export async function unlink(db: Database, userId: string) {
-  await db.delete(links).where(eq(links.userId, userId));
+  await db.delete(links).where(and(eq(links.userId, userId), eq(links.botKey, "official")));
 }
 
 export async function handleUpdate(
   db: Database,
   { updateId, chatId, text, messageId }: TelegramUpdate,
   invalidate?: (userId: string) => void,
+  personal?: { botKey: string; secretHash: string },
 ) {
+  const botKey = personal?.botKey ?? "official";
+  const scope = eq(links.botKey, botKey);
   let changed: string | undefined;
   const result = await db.transaction(async (tx) => {
-    const [receipt] = await tx.insert(telegramUpdates).values({ updateId })
+    // Serialize revocation and re-registration with in-flight personal deliveries.
+    if (personal) {
+      const [active] = await tx.select({ user: links.userId }).from(links)
+        .where(and(scope, eq(links.secretHash, personal.secretHash))).for("update");
+      if (!active) return null;
+    }
+    const [receipt] = await tx.insert(telegramUpdates).values({ botKey, updateId })
       .onConflictDoNothing().returning({ id: telegramUpdates.updateId });
     if (!receipt) return null;
 
-    const [link] = await tx.select().from(links).where(eq(links.chatId, chatId)).for("update");
+    const [link] = await tx.select().from(links).where(and(scope, eq(links.chatId, chatId))).for("update");
     const start = /^\/start ([A-Za-z0-9_-]{43})$/.exec(text);
     if (start?.[1]) {
       if (link) return "Este chat ya está vinculado. Para cambiar de cuenta, desvinculalo desde Mi perfil.";
       const [linked] = await tx.update(links).set({
         chatId, lastMessageId: messageId, tokenHash: null, expiresAt: null,
       }).where(and(
-        eq(links.tokenHash, hash(start[1])), isNull(links.chatId), gt(links.expiresAt, sql`now()`),
+        scope, eq(links.tokenHash, hash(start[1])), isNull(links.chatId), gt(links.expiresAt, sql`now()`),
       )).returning({ id: links.userId });
       return linked ? "Telegram vinculado a Finanstly.\n\n" + help
         : "Enlace inválido o vencido. Generá otro desde Mi perfil.";
@@ -57,7 +67,7 @@ export async function handleUpdate(
     if (messageId <= link.lastMessageId) return null;
 
     const { userId, pending } = link;
-    const owned = and(eq(links.userId, userId), eq(links.chatId, chatId));
+    const owned = and(scope, eq(links.userId, userId), eq(links.chatId, chatId));
     const command = normalize(text).replace(/^[¿/]/, "").replace(/\?$/, "");
     await tx.update(links).set({ lastMessageId: messageId }).where(owned);
     if (command === "cancelar") {
